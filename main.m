@@ -42,6 +42,15 @@ static void crash_handler(int sig) {
     _exit(128 + sig);
 }
 
+static void uncaught_exception_handler(NSException *ex) {
+    if (gCrashFd >= 0) {
+        NSString *s = [NSString stringWithFormat:@"\n=== OBJC EXCEPTION %@: %@\n%@\n",
+                       [ex name], [ex reason], [ex callStackSymbols]];
+        write(gCrashFd, [s UTF8String], [s lengthOfBytesUsingEncoding:NSUTF8StringEncoding]);
+    }
+    _exit(129);
+}
+
 static void install_crash_handlers(NSString *dir) {
     NSString *crash = [dir stringByAppendingPathComponent:@"crash.log"];
     gCrashFd = open([crash UTF8String], O_WRONLY | O_CREAT | O_APPEND, 0644);
@@ -49,14 +58,7 @@ static void install_crash_handlers(NSString *dir) {
         if (sig == SIGKILL || sig == SIGSTOP || sig == SIGCONT) continue;
         signal(sig, crash_handler);
     }
-    NSSetUncaughtExceptionHandler(^(NSException *ex) {
-        if (gCrashFd >= 0) {
-            NSString *s = [NSString stringWithFormat:@"\n=== OBJC EXCEPTION %@: %@\n%@\n",
-                           [ex name], [ex reason], [ex callStackSymbols]];
-            write(gCrashFd, [s UTF8String], [s lengthOfBytesUsingEncoding:NSUTF8StringEncoding]);
-        }
-        _exit(129);
-    });
+    NSSetUncaughtExceptionHandler(uncaught_exception_handler);
 }
 
 /* ------------------------------------------------------------------ hooks */
@@ -253,6 +255,13 @@ static void phaseD_sensor(void) {
         } @catch (NSException *e) { LOG(@"manager exception %@", e); }
     }
     heartbeat(@"D:done");
+    LOG(@"trying +[CYFMonitor collectTestData]");
+    if (gMon && [gMon respondsToSelector:sel_registerName("collectTestData")]) {
+        @try {
+            id t = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("collectTestData"));
+            LOG(@"collectTestData = %.2500@", t);
+        } @catch (NSException *e) { LOG(@"collectTestData exception %@", e); }
+    }
 }
 
 @interface HarnessDelegate : UIResponder <UIApplicationDelegate>
@@ -301,17 +310,17 @@ static void phaseD_sensor(void) {
     swizzleInstance(gMgr, "buildSensorData:", &gOrigBuildSensor, (IMP)hooked_buildSensor);
 
     __block int beat = 0;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         phaseA_version();
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             heartbeat(@"tick after A");
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                 phaseB_keys();
-                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                     phaseC_configure();
-                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                         phaseD_sensor();
-                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                             LOG(@"=== harness done ===");
                             _exit(0);
                         });
