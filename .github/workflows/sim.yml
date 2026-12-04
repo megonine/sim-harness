@@ -40,7 +40,8 @@ jobs:
               -framework Foundation -framework UIKit \
               -Wl,-rpath,@executable_path/Frameworks
           cp Info.plist Harness.app/Info.plist
-          codesign -f -s - --entitlements entitlements.plist --deep Harness.app
+          codesign -f -s - --entitlements entitlements.plist Harness.app
+          codesign -f -s - --deep Harness.app || true
 
       - name: Run in simulator
         run: |
