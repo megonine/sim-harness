@@ -66,44 +66,39 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" Harness.app
-          for BASEURL in https://api.fedex.com https://www.fedex.com; do
-            SAFE=$(echo "$BASEURL" | tr '/:' '__')
-            echo "===== launching with base url $BASEURL (tag $SAFE) ====="
-            xcrun simctl spawn "$UDID" log stream --style compact --level debug --predicate 'process == "Harness"' > "oslog_${SAFE}.txt" 2>&1 &
-            LOGPID=$!
-            SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_HARNESS_BASE_URL="$BASEURL" \
-              xcrun simctl launch --console --terminate-running-process "$UDID" com.test.harness > "launch_${SAFE}.txt" 2>&1 &
+          run_case () {
+            PHASE=$1
+            BASEURL=$2
+            SAFE="p${PHASE}_$(echo "$BASEURL" | tr '/:.' '___')"
+            echo "===== phase=$PHASE base=$BASEURL tag=$SAFE ====="
+            SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_HARNESS_PHASE="$PHASE" SIMCTL_CHILD_HARNESS_BASE_URL="$BASEURL" \
+              xcrun simctl launch --console --terminate-running-process "$UDID" com.test.harness > "out_${SAFE}.txt" 2>&1 &
             LPID=$!
-            sleep 55
+            sleep 35
             kill $LPID 2>/dev/null || true
-            kill $LOGPID 2>/dev/null || true
-            echo "----- launch_${SAFE}.txt -----"
-            cat "launch_${SAFE}.txt" || true
-            echo "----- oslog_${SAFE}.txt (tail) -----"
-            tail -120 "oslog_${SAFE}.txt" || true
-          done
-          DATA=$(xcrun simctl get_app_container "$UDID" com.test.harness data 2>/dev/null || true)
-          echo "===== app data container: $DATA ====="
-          if [ -n "$DATA" ]; then
-            echo "----- Documents -----"
-            ls -la "$DATA/Documents" || true
-            echo "----- harness.log -----"
-            cat "$DATA/Documents/harness.log" || true
-            echo "----- crash.log -----"
-            cat "$DATA/Documents/crash.log" || true
-            echo "----- key_hit.txt -----"
-            head -c 3000 "$DATA/Documents/key_hit.txt" || true
+            echo "----- out_${SAFE}.txt -----"
+            cat "out_${SAFE}.txt" || true
+            DATA=$(xcrun simctl get_app_container "$UDID" com.test.harness data 2>/dev/null || true)
+            if [ -n "$DATA" ]; then
+              cp -R "$DATA/Documents/." "docs_${SAFE}/" 2>/dev/null || true
+              echo "----- crash.log (${SAFE}) -----"
+              cat "$DATA/Documents/crash.log" 2>/dev/null || true
+            fi
             echo
-            echo "----- sensor.txt -----"
-            cat "$DATA/Documents/sensor.txt" || true
-            cp -R "$DATA/Documents/." ./app_docs/ 2>/dev/null || true
-          fi
+          }
+          run_case 2 https://api.fedex.com
+          run_case 3 https://api.fedex.com
+          run_case 4 https://api.fedex.com
+          run_case 4 https://www.fedex.com
+          DATA=$(xcrun simctl get_app_container "$UDID" com.test.harness data 2>/dev/null || true)
+          echo "===== final Documents listing ====="
+          ls -la "$DATA/Documents" 2>/dev/null || true
+          echo "===== final harness.log ====="
+          cat "$DATA/Documents/harness.log" 2>/dev/null || true
+          echo "===== final sensor.txt ====="
+          cat "$DATA/Documents/sensor.txt" 2>/dev/null || true
           echo "===== simulator crash reports ====="
-          find ~/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs -name '*.ips' -o -name '*.crash' 2>/dev/null | head || true
-          for f in $(find ~/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs -name '*.ips' 2>/dev/null | head -3); do
-            echo "----- $f -----"; head -c 6000 "$f"; echo; done
-          echo "===== host crash logs ====="
-          ls -la ~/Library/Logs/DiagnosticReports/ 2>/dev/null | tail -20 || true
+          find ~/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs -name '*.ips' 2>/dev/null | head || true
 
       - name: Collect artifacts
         if: always()
@@ -111,8 +106,7 @@ jobs:
         with:
           name: harness-output
           path: |
-            launch_*.txt
-            oslog_*.txt
+            out_*.txt
+            docs_*/
             udid.txt
-            app_docs/
           if-no-files-found: ignore
