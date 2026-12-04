@@ -18,7 +18,7 @@ jobs:
           sw_vers
           uname -a
           xcodebuild -version
-          xcrun simctl list runtimes | head -30
+          xcrun simctl list runtimes | head -20
 
       - name: Download frameworks
         run: |
@@ -44,6 +44,7 @@ jobs:
           cp Info.plist Harness.app/Info.plist
           codesign -f -s - --deep Harness.app
           file Harness.app/Harness Harness.app/Frameworks/AkamaiBAP.framework/AkamaiBAP
+          otool -l Harness.app/Frameworks/AkamaiBAP.framework/AkamaiBAP | grep -A4 LC_BUILD_VERSION | head -12
 
       - name: Run in simulator
         run: |
@@ -61,37 +62,37 @@ jobs:
             fi
             echo "create with $DT failed: $(cat /tmp/create_err.txt)"
           done
-          if [ -z "$UDID" ]; then
-            echo "fallback: trying all devicetypes"
-            for DT in $(xcrun simctl list devicetypes -j | python3 -c "import json,sys;d=json.load(sys.stdin);print(' '.join(t['identifier'] for t in d['devicetypes'] if 'iPhone' in t['name']))"); do
-              if xcrun simctl create harness "$DT" "$RUNTIME" > /tmp/udid.txt 2>/dev/null; then UDID=$(cat /tmp/udid.txt); echo "used $DT"; break; fi
-            done
-          fi
           if [ -z "$UDID" ]; then echo "NO SIMULATOR DEVICE"; exit 1; fi
           echo "UDID=$UDID" | tee udid.txt
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" Harness.app
           for BASEURL in https://api.fedex.com https://www.fedex.com; do
-            echo "===== launching with base url $BASEURL ====="
+            SAFE=$(echo "$BASEURL" | tr '/:' '__')
+            echo "===== launching with base url $BASEURL (tag $SAFE) ====="
             SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_HARNESS_BASE_URL="$BASEURL" \
-              xcrun simctl launch --console --terminate-running-process "$UDID" com.test.harness > "launch_$BASEURL.txt" 2>&1 &
+              xcrun simctl launch --console --terminate-running-process "$UDID" com.test.harness > "launch_${SAFE}.txt" 2>&1 &
             LPID=$!
-            sleep 40
+            sleep 45
             kill $LPID 2>/dev/null || true
-            cat "launch_$BASEURL.txt" || true
-            DATA=$(xcrun simctl get_app_container "$UDID" com.test.harness data 2>/dev/null || true)
-            echo "===== app data container: $DATA ====="
-            if [ -n "$DATA" ]; then
-              cat "$DATA/Documents/harness.log" 2>/dev/null || true
-              echo "===== sensor.txt ====="
-              cat "$DATA/Documents/sensor.txt" 2>/dev/null || true
-              echo
-              cp -R "$DATA/Documents/." ./docs_$(echo "$BASEURL" | tr '/:' '__')/ 2>/dev/null || true
-            fi
+            echo "----- launch_${SAFE}.txt -----"
+            cat "launch_${SAFE}.txt" || true
           done
+          DATA=$(xcrun simctl get_app_container "$UDID" com.test.harness data 2>/dev/null || true)
+          echo "===== app data container: $DATA ====="
+          if [ -n "$DATA" ]; then
+            echo "----- Documents -----"
+            ls -la "$DATA/Documents" || true
+            echo "----- harness.log -----"
+            cat "$DATA/Documents/harness.log" || true
+            echo "----- sensor.txt -----"
+            cat "$DATA/Documents/sensor.txt" || true
+            cp -R "$DATA/Documents/." ./app_docs/ 2>/dev/null || true
+          fi
           echo "===== crash logs ====="
           ls -la ~/Library/Logs/DiagnosticReports/ 2>/dev/null | tail -20 || true
+          echo "===== simulator app container ====="
+          xcrun simctl get_app_container "$UDID" com.test.harness app 2>/dev/null || true
 
       - name: Collect artifacts
         if: always()
@@ -101,5 +102,5 @@ jobs:
           path: |
             launch_*.txt
             udid.txt
-            docs_*/
+            app_docs/
           if-no-files-found: ignore
