@@ -22,8 +22,8 @@ jobs:
 
       - name: Download frameworks
         run: |
-          curl -sSL --retry 3 -o fw.zip "https://files.catbox.moe/wn0bop.zip"
-          unzip -q fw.zip -d Frameworks
+          curl -sSL --retry 3 -o fw.zip "https://files.catbox.moe/gcol66.zip"
+          python3 -c "import zipfile;zipfile.ZipFile('fw.zip').extractall('Frameworks')"
           find Frameworks -maxdepth 3 -type f | sort
 
       - name: Build harness app
