@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Patch device iOS Mach-O dylibs so they can be loaded in the iOS Simulator.
 
-Changes LC_BUILD_VERSION.platform from 2 (iOS) to 7 (iOS Simulator).
-The code is arm64 and the simulator on Apple Silicon runs arm64, so the
-device binary can be dlopen'ed once the platform tag matches.
+Changes LC_BUILD_VERSION.platform from 2 (iOS) to 7 (iOS Simulator); this is the
+same transform used by github.com/bogo/arm64-to-sim for binaries that already
+carry LC_BUILD_VERSION. The arm64 code itself is identical on an arm64 simulator.
 """
 import struct
 import sys
@@ -11,8 +11,7 @@ import sys
 
 def patch(path):
     d = bytearray(open(path, 'rb').read())
-    magic = struct.unpack_from('<I', d, 0)[0]
-    if magic != 0xfeedfacf:
+    if struct.unpack_from('<I', d, 0)[0] != 0xfeedfacf:
         raise SystemExit('%s: not a 64-bit little-endian Mach-O' % path)
     ncmds = struct.unpack_from('<I', d, 16)[0]
     off = 32

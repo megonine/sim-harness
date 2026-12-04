@@ -3,47 +3,60 @@
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <dlfcn.h>
+#import <execinfo.h>
+#import <fcntl.h>
+#import <signal.h>
+#import <unistd.h>
 #import <mach/mach.h>
 #import <mach/vm_region.h>
 #import <mach-o/dyld.h>
 #import <mach-o/loader.h>
 #import <sys/utsname.h>
-#import <unistd.h>
 
+static int gLogFd = -1;
+static int gCrashFd = -1;
+static NSString *gLogPath;
 static NSMutableString *gOut;
-static int gArgc;
-static char **gArgv;
-static NSString *gOutPath;
 
-static void LOG(NSString *fmt, ...) {
-    va_list ap;
-    va_start(ap, fmt);
-    NSString *s = [[NSString alloc] initWithFormat:fmt arguments:ap];
-    va_end(ap);
+static void logLine(NSString *s) {
+    NSString *line = [NSString stringWithFormat:@"%@\n", s];
+    const char *c = [line UTF8String];
+    if (gLogFd >= 0) { write(gLogFd, c, strlen(c)); }
     NSLog(@"HARNESS %@", s);
     if (!gOut) gOut = [NSMutableString new];
-    [gOut appendFormat:@"%@\n", s];
-    if (gOutPath) [gOut writeToFile:gOutPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [gOut appendString:line];
+    [gOut writeToFile:gLogPath atomically:NO encoding:NSUTF8StringEncoding error:nil];
 }
 
-static void dumpObj(id obj, NSString *tag) {
-    if (!obj) { LOG(@"%@ = nil", tag); return; }
-    LOG(@"%@ = <%@ %p> desc=%.800@", tag, [obj class], obj, [obj description]);
-    if ([obj isKindOfClass:[NSData class]]) {
-        NSData *d = (NSData *)obj;
-        LOG(@"%@ data length=%lu", (unsigned long)[d length]);
-        const uint8_t *b = (const uint8_t *)[d bytes];
-        NSMutableString *hex = [NSMutableString string];
-        NSUInteger n = [d length];
-        if (n > 700) n = 700;
-        for (NSUInteger i = 0; i < n; i++) [hex appendFormat:@"%02x", b[i]];
-        LOG(@"%@ data hex=%@", tag, hex);
-        NSString *ascii = [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding];
-        if (ascii) LOG(@"%@ data ascii=%.1200@", tag, ascii);
+#define LOG(...) logLine([NSString stringWithFormat:__VA_ARGS__])
+
+static void crash_handler(int sig) {
+    if (gCrashFd >= 0) {
+        char buf[128];
+        int n = snprintf(buf, sizeof(buf), "\n=== SIGNAL %d (%s) ===\n", sig, strsignal(sig));
+        write(gCrashFd, buf, n);
+        void *frames[96];
+        int count = backtrace(frames, 96);
+        backtrace_symbols_fd(frames, count, gCrashFd);
     }
-    if ([obj isKindOfClass:[NSString class]]) {
-        LOG(@"%@ string length=%lu value=%.1500@", tag, (unsigned long)[(NSString *)obj length], obj);
+    _exit(128 + sig);
+}
+
+static void install_crash_handlers(NSString *dir) {
+    NSString *crash = [dir stringByAppendingPathComponent:@"crash.log"];
+    gCrashFd = open([crash UTF8String], O_WRONLY | O_CREAT | O_APPEND, 0644);
+    for (int sig = 0; sig < 32; sig++) {
+        if (sig == SIGKILL || sig == SIGSTOP || sig == SIGCONT) continue;
+        signal(sig, crash_handler);
     }
+    NSSetUncaughtExceptionHandler(^(NSException *ex) {
+        if (gCrashFd >= 0) {
+            NSString *s = [NSString stringWithFormat:@"\n=== OBJC EXCEPTION %@: %@\n%@\n",
+                           [ex name], [ex reason], [ex callStackSymbols]];
+            write(gCrashFd, [s UTF8String], [s lengthOfBytesUsingEncoding:NSUTF8StringEncoding]);
+        }
+        _exit(129);
+    });
 }
 
 /* ------------------------------------------------------------------ hooks */
@@ -51,208 +64,195 @@ static IMP gOrigAddPublicKey = NULL;
 static IMP gOrigInitializeKeys = NULL;
 static IMP gOrigBuild = NULL;
 static IMP gOrigGetSensorData = NULL;
+static IMP gOrigCollect = NULL;
+static IMP gOrigBuildSensor = NULL;
+
+static void dumpArg(id arg, NSString *tag) {
+    if (!arg) { LOG(@"%@ = nil", tag); return; }
+    LOG(@"%@ = <%@> len=%lu %.900@", tag, [arg class],
+        (unsigned long)([arg respondsToSelector:@selector(length)] ? [arg length] : 0), arg);
+    if ([arg isKindOfClass:[NSData class]]) {
+        NSData *d = (NSData *)arg;
+        const uint8_t *b = [d bytes];
+        NSMutableString *hex = [NSMutableString string];
+        NSUInteger n = MIN([d length], 1024);
+        for (NSUInteger i = 0; i < n; i++) [hex appendFormat:@"%02x", b[i]];
+        LOG(@"%@ hex=%@", tag, hex);
+        NSString *s = [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding];
+        if (s) LOG(@"%@ ascii=%@", tag, s);
+    }
+}
 
 static id hooked_addPublicKey(id self, SEL _cmd, id arg, NSError **err) {
-    LOG(@"=== HOOK +[CYFRSACrypt addPublicKey:error:] called");
-    dumpObj(arg, @"addPublicKey arg");
-    if (err && *err) LOG(@"addPublicKey err(in)=%@", *err);
+    LOG(@"HOOK +[CYFRSACrypt addPublicKey:error:]");
+    dumpArg(arg, @"addPublicKey arg");
     id r = ((id (*)(id, SEL, id, NSError **))gOrigAddPublicKey)(self, _cmd, arg, err);
-    dumpObj(r, @"addPublicKey result");
-    if (err && *err) LOG(@"addPublicKey err(out)=%@", *err);
+    LOG(@"HOOK addPublicKey returned %p err=%@", r, err ? *err : nil);
     return r;
 }
-
 static void hooked_initializeKeys(id self, SEL _cmd) {
-    LOG(@"=== HOOK -[CYFSecureSensorData initializeKeys] called");
+    LOG(@"HOOK -[CYFSecureSensorData initializeKeys] enter");
     ((void (*)(id, SEL))gOrigInitializeKeys)(self, _cmd);
-    LOG(@"=== HOOK initializeKeys returned");
+    LOG(@"HOOK initializeKeys exit");
 }
-
 static id hooked_build(id self, SEL _cmd, id arg, NSError **err) {
-    LOG(@"=== HOOK -[CYFSecureSensorData build:error:] called arg=%@", arg);
-    dumpObj(arg, @"build arg");
+    LOG(@"HOOK -[CYFSecureSensorData build:error:]");
+    dumpArg(arg, @"build arg");
     id r = ((id (*)(id, SEL, id, NSError **))gOrigBuild)(self, _cmd, arg, err);
-    dumpObj(r, @"build result");
-    if (err && *err) LOG(@"build err=%@", *err);
+    LOG(@"HOOK build -> %@", r);
     return r;
 }
-
 static id hooked_getSensorData(id self, SEL _cmd) {
-    LOG(@"=== HOOK +[CYFMonitor getSensorData] called");
+    LOG(@"HOOK +[CYFMonitor getSensorData]");
     id r = ((id (*)(id, SEL))gOrigGetSensorData)(self, _cmd);
-    dumpObj(r, @"getSensorData result");
+    LOG(@"HOOK getSensorData -> %.2000@", r);
+    return r;
+}
+static id hooked_collect(id self, SEL _cmd, long long arg) {
+    LOG(@"HOOK -[CYFManager collectSensorData:%lld]", arg);
+    id r = ((id (*)(id, SEL, long long))gOrigCollect)(self, _cmd, arg);
+    LOG(@"HOOK collectSensorData -> %.2000@", r);
+    return r;
+}
+static id hooked_buildSensor(id self, SEL _cmd, long long arg) {
+    LOG(@"HOOK -[CYFManager buildSensorData:%lld]", arg);
+    id r = ((id (*)(id, SEL, long long))gOrigBuildSensor)(self, _cmd, arg);
+    LOG(@"HOOK buildSensorData -> %.2000@", r);
     return r;
 }
 
 static void swizzleClass(Class c, const char *sel, IMP *orig, IMP repl) {
-    if (!c) { LOG(@"swizzle: class missing for %s", sel); return; }
+    if (!c) { LOG(@"swizzle: class missing %s", sel); return; }
     Method m = class_getClassMethod(c, sel_registerName(sel));
-    if (!m) { LOG(@"swizzle: class method %s not found on %@", sel, NSStringFromClass(c)); return; }
+    if (!m) { LOG(@"swizzle: missing +%s", sel); return; }
     *orig = method_setImplementation(m, repl);
-    LOG(@"swizzle: installed +%s on %@", sel, NSStringFromClass(c));
+    LOG(@"swizzle +%s ok", sel);
 }
-
 static void swizzleInstance(Class c, const char *sel, IMP *orig, IMP repl) {
-    if (!c) { LOG(@"swizzle: class missing for %s", sel); return; }
+    if (!c) { LOG(@"swizzle: class missing %s", sel); return; }
     Method m = class_getInstanceMethod(c, sel_registerName(sel));
-    if (!m) { LOG(@"swizzle: instance method %s not found on %@", sel, NSStringFromClass(c)); return; }
+    if (!m) { LOG(@"swizzle: missing -%s", sel); return; }
     *orig = method_setImplementation(m, repl);
-    LOG(@"swizzle: installed -%s on %@", sel, NSStringFromClass(c));
+    LOG(@"swizzle -%s ok", sel);
 }
 
 /* ------------------------------------------------------- memory scanning */
-static void scanMemoryFor(NSString *needle, NSString *tag) {
-    NSData *needleData = [needle dataUsingEncoding:NSUTF8StringEncoding];
-    if (!needleData) return;
-    const uint8_t *nd = (const uint8_t *)[needleData bytes];
-    NSUInteger nl = [needleData length];
+static void scanMemoryFor(NSString *needle, NSString *tag, NSString *saveTo) {
+    NSData *nd = [needle dataUsingEncoding:NSUTF8StringEncoding];
+    if (!nd) return;
+    const uint8_t *np = [nd bytes];
+    NSUInteger nl = [nd length];
     vm_address_t addr = 0;
     int hits = 0;
     while (1) {
         vm_size_t size = 0;
         vm_region_basic_info_data_64_t info;
-        mach_msg_type_number_t infoCnt = VM_REGION_BASIC_INFO_COUNT_64;
-        mach_port_t object_name = MACH_PORT_NULL;
-        kern_return_t kr = vm_region_64(mach_task_self(), &addr, &size, VM_REGION_BASIC_INFO_64,
-                                        (vm_region_info_t)&info, &infoCnt, &object_name);
-        if (kr != KERN_SUCCESS) break;
+        mach_msg_type_number_t cnt = VM_REGION_BASIC_INFO_COUNT_64;
+        mach_port_t obj = MACH_PORT_NULL;
+        if (vm_region_64(mach_task_self(), &addr, &size, VM_REGION_BASIC_INFO_64,
+                         (vm_region_info_t)&info, &cnt, &obj) != KERN_SUCCESS) break;
         if ((info.protection & VM_PROT_READ) && size > 0 && size < (1ULL << 32)) {
             const uint8_t *p = (const uint8_t *)addr;
             for (vm_size_t i = 0; i + nl < size; i++) {
-                if (p[i] == nd[0] && memcmp(p + i, nd, nl) == 0) {
-                    NSUInteger avail = size - i;
-                    NSUInteger cap = avail > 2000 ? 2000 : avail;
+                if (p[i] == np[0] && memcmp(p + i, np, nl) == 0) {
+                    NSUInteger cap = MIN(size - i, 3000);
                     NSData *d = [NSData dataWithBytes:p + i length:cap];
                     NSString *s = [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding];
-                    LOG(@"MEMHIT[%@] at 0x%llx: %.1400@", tag, (unsigned long long)(addr + i), s ?: @"<binary>");
+                    LOG(@"MEMHIT[%@] 0x%llx %.1900@", tag, (unsigned long long)(addr + i), s ?: @"<bin>");
+                    if (saveTo) {
+                        NSData *dd = d;
+                        [dd writeToFile:saveTo atomically:NO];
+                        LOG(@"saved hit to %@", saveTo);
+                    }
                     hits++;
-                    if (hits > 6) return;
+                    if (hits > 4) return;
                     i += nl;
                 }
             }
         }
         addr += size;
     }
-    LOG(@"MEMSCAN[%@] done, %d hits", tag, hits);
+    LOG(@"MEMSCAN[%@] %d hits", tag, hits);
 }
 
-static void dumpFrameworkImage(void) {
-    uint32_t n = _dyld_image_count();
-    for (uint32_t i = 0; i < n; i++) {
-        const char *name = _dyld_get_image_name(i);
-        if (!name || !strstr(name, "AkamaiBAP")) continue;
-        const struct mach_header *mh = _dyld_get_image_header(i);
-        intptr_t slide = _dyld_get_image_vmaddr_slide(i);
-        LOG(@"IMAGE[%u] %s header=%p slide=%lld", i, name, mh, (long long)slide);
-        if (mh->magic != MH_MAGIC_64) continue;
-        const struct mach_header_64 *h = (const struct mach_header_64 *)mh;
-        const uint8_t *p = (const uint8_t *)(h + 1);
-        for (uint32_t j = 0; j < h->ncmds; j++) {
-            const struct load_command *lc = (const struct load_command *)p;
-            if (lc->cmd == LC_SEGMENT_64) {
-                const struct segment_command_64 *sc = (const struct segment_command_64 *)lc;
-                NSString *seg = [NSString stringWithUTF8String:sc->segname];
-                if (sc->vmsize && sc->vmsize < (64ULL << 20)) {
-                    const uint8_t *addr = (const uint8_t *)(sc->vmaddr + slide);
-                    NSData *d = [NSData dataWithBytes:addr length:sc->vmsize];
-                    NSString *fn = [NSString stringWithFormat:@"Documents/seg_%@_0x%llx.bin", seg, sc->vmaddr];
-                    [d writeToFile:[NSHomeDirectory() stringByAppendingPathComponent:fn] atomically:YES];
-                    LOG(@"dumped segment %@ 0x%llx size 0x%llx", seg, sc->vmaddr, sc->vmsize);
-                }
-            }
-            p += lc->cmdsize;
-        }
-    }
+static Class gMon, gSsd, gRsa, gMgr;
+static NSString *gBaseURL;
+static int gHeartbeat = 0;
+
+static void heartbeat(NSString *phase) {
+    LOG(@"HEARTBEAT %d phase=%@", gHeartbeat++, phase);
 }
 
-/* ------------------------------------------------------------------ test  */
-static Class gMon = nil, gSsd = nil, gRsa = nil, gMgr = nil;
-static NSString *gBaseURL = nil;
-
-static void materializeAndDump(NSString *why) {
-    LOG(@"--- materialize (%@) ---", why);
-    if (gSsd) {
-        @try {
-            SEL si = sel_registerName("sharedInstance");
-            id inst = nil;
-            if ([gSsd respondsToSelector:si]) inst = ((id (*)(id, SEL))objc_msgSend)((id)gSsd, si);
-            dumpObj(inst, @"CYFSecureSensorData instance");
-            SEL ik = sel_registerName("initializeKeys");
-            if (inst && [inst respondsToSelector:ik]) {
-                LOG(@"calling initializeKeys");
-                ((void (*)(id, SEL))objc_msgSend)(inst, ik);
-                LOG(@"initializeKeys returned");
-            }
-        } @catch (NSException *ex) { LOG(@"initializeKeys exception: %@", ex); }
-    }
-    scanMemoryFor(@"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ", @"rsa-b64-prefix");
-    scanMemoryFor(@"BEGIN PUBLIC KEY", @"rsa-pem");
-    scanMemoryFor(@"-1,2,-94,", @"separator");
-    scanMemoryFor(@"&&&", @"triple-amp");
-}
-
-static void callGetSensorData(void) {
-    if (!gMon) return;
-    @try {
-        LOG(@"calling +[CYFMonitor getSensorData]");
-        id sd = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
-        dumpObj(sd, @"getSensorData result");
-        if (sd) {
-            NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents/sensor.txt"];
-            [sd writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
-            LOG(@"wrote Documents/sensor.txt");
-            scanMemoryFor(@"-1,2,-94,", @"separator-after-sensor");
-        }
-    } @catch (NSException *ex) { LOG(@"getSensorData exception: %@", ex); }
-}
-
-static void runTests(void) {
-    LOG(@"=== runTests baseURL=%@ ===", gBaseURL);
-    Class mon = objc_getClass("CYFMonitor");
-    gMon = mon; gSsd = objc_getClass("CYFSecureSensorData");
-    gRsa = objc_getClass("CYFRSACrypt"); gMgr = objc_getClass("CYFManager");
-
-    swizzleClass(gRsa, "addPublicKey:error:", &gOrigAddPublicKey, (IMP)hooked_addPublicKey);
-    swizzleInstance(gSsd, "initializeKeys", &gOrigInitializeKeys, (IMP)hooked_initializeKeys);
-    swizzleInstance(gSsd, "build:error:", &gOrigBuild, (IMP)hooked_build);
-    swizzleClass(gMon, "getSensorData", &gOrigGetSensorData, (IMP)hooked_getSensorData);
-
-    if (gMon && [gMon respondsToSelector:sel_registerName("getVersion")]) {
+static void phaseA_version(void) {
+    heartbeat(@"A:getVersion");
+    if (gMon) {
         @try {
             id v = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getVersion"));
-            dumpObj(v, @"getVersion");
-        } @catch (NSException *ex) { LOG(@"getVersion exception: %@", ex); }
+            LOG(@"getVersion = %@", v);
+        } @catch (NSException *e) { LOG(@"getVersion exception %@", e); }
     }
+    heartbeat(@"A:done");
+}
 
-    /* configure the SDK with the base URL the FedEx app uses */
-    if (gMon && gBaseURL) {
-        SEL cs = sel_registerName("configureSDK:");
-        LOG(@"responds configureSDK: %d", [gMon respondsToSelector:cs]);
-        if ([gMon respondsToSelector:cs]) {
-            @try {
-                ((void (*)(id, SEL, id))objc_msgSend)((id)gMon, cs, gBaseURL);
-                LOG(@"configureSDK:%@ returned", gBaseURL);
-            } @catch (NSException *ex) { LOG(@"configureSDK exception: %@", ex); }
-        }
-    }
-
-    /* give the config fetch time, then dump key material and sensor */
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(8ULL * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        materializeAndDump(@"after configure");
-        dumpFrameworkImage();
+static void phaseB_keys(void) {
+    heartbeat(@"B:initializeKeys");
+    if (gSsd) {
         @try {
-            if (gMgr && [gMgr respondsToSelector:sel_registerName("sharedManager")]) {
-                id m = ((id (*)(id, SEL))objc_msgSend)((id)gMgr, sel_registerName("sharedManager"));
-                dumpObj(m, @"CYFManager.sharedManager");
+            id inst = ((id (*)(id, SEL))objc_msgSend)((id)gSsd, sel_registerName("sharedInstance"));
+            LOG(@"secureSensorData = %@", inst);
+            if (inst) ((void (*)(id, SEL))objc_msgSend)(inst, sel_registerName("initializeKeys"));
+            LOG(@"initializeKeys returned");
+        } @catch (NSException *e) { LOG(@"initializeKeys exception %@", e); }
+    }
+    heartbeat(@"B:scan");
+    NSString *docs = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
+    scanMemoryFor(@"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ", @"rsa",
+                  [docs stringByAppendingPathComponent:@"key_hit.txt"]);
+    heartbeat(@"B:done");
+}
+
+static void phaseC_configure(void) {
+    heartbeat(@"C:configure");
+    if (!gMon || !gBaseURL) return;
+    @try {
+        SEL cs = sel_registerName("configureSDK:");
+        if ([gMon respondsToSelector:cs]) {
+            ((void (*)(id, SEL, id))objc_msgSend)((id)gMon, cs, gBaseURL);
+            LOG(@"configureSDK:%@ returned", gBaseURL);
+        } else {
+            LOG(@"CYFMonitor does not respond to configureSDK:");
+        }
+    } @catch (NSException *e) { LOG(@"configureSDK exception %@", e); }
+    heartbeat(@"C:done");
+}
+
+static void phaseD_sensor(void) {
+    heartbeat(@"D:getSensorData");
+    @try {
+        id sd = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
+        LOG(@"getSensorData = %.2500@", sd);
+        if (sd) {
+            NSString *docs = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
+            [sd writeToFile:[docs stringByAppendingPathComponent:@"sensor.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+            LOG(@"wrote sensor.txt");
+        }
+    } @catch (NSException *e) { LOG(@"getSensorData exception %@", e); }
+    heartbeat(@"D:manager");
+    if (gMgr) {
+        @try {
+            id m = ((id (*)(id, SEL))objc_msgSend)((id)gMgr, sel_registerName("sharedManager"));
+            LOG(@"manager = %@", m);
+            if ([m respondsToSelector:sel_registerName("collectSensorData:")]) {
+                id c = ((id (*)(id, SEL, long long))objc_msgSend)(m, sel_registerName("collectSensorData:"), 0);
+                LOG(@"collectSensorData:0 = %.2500@", c);
             }
-        } @catch (NSException *ex) { LOG(@"sharedManager exception: %@", ex); }
-        callGetSensorData();
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3ULL * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            LOG(@"=== harness done ===");
-            if (gOut) [gOut writeToFile:gOutPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
-            exit(0);
-        });
-    });
+            if ([m respondsToSelector:sel_registerName("buildSensorData:")]) {
+                id b = ((id (*)(id, SEL, long long))objc_msgSend)(m, sel_registerName("buildSensorData:"), 0);
+                LOG(@"buildSensorData:0 = %.2500@", b);
+            }
+        } @catch (NSException *e) { LOG(@"manager exception %@", e); }
+    }
+    heartbeat(@"D:done");
 }
 
 @interface HarnessDelegate : UIResponder <UIApplicationDelegate>
@@ -261,62 +261,73 @@ static void runTests(void) {
 
 @implementation HarnessDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    gOutPath = [[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/harness.log"] copy];
+    NSString *docs = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
+    gLogPath = [docs stringByAppendingPathComponent:@"harness.log"];
+    gLogFd = open([gLogPath UTF8String], O_WRONLY | O_CREAT | O_APPEND, 0644);
+    install_crash_handlers(docs);
     LOG(@"=== harness start pid=%d", getpid());
     struct utsname u; uname(&u);
-    LOG(@"uname machine=%s release=%s", u.machine, u.release);
-    LOG(@"NSHomeDirectory=%@", NSHomeDirectory());
+    LOG(@"machine=%s release=%s", u.machine, u.release);
 
+    const char *envb = getenv("HARNESS_BASE_URL");
+    gBaseURL = envb ? [NSString stringWithUTF8String:envb] : @"https://api.fedex.com";
+    LOG(@"baseURL=%@", gBaseURL);
+
+    /* keep the run loop alive with a window */
     self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
-    UIViewController *vc = [UIViewController new];
-    vc.view.backgroundColor = [UIColor blackColor];
-    self.window.rootViewController = vc;
+    self.window.rootViewController = [UIViewController new];
+    self.window.rootViewController.view.backgroundColor = [UIColor blackColor];
     [self.window makeKeyAndVisible];
 
-    const char *envBase = getenv("HARNESS_BASE_URL");
-    gBaseURL = envBase ? [NSString stringWithUTF8String:envBase] : @"https://api.fedex.com";
-    if (gArgc > 1) gBaseURL = [NSString stringWithUTF8String:gArgv[1]];
-
+    heartbeat(@"dlopen");
     NSString *bundle = [[NSBundle mainBundle] bundlePath];
     NSString *fw = [bundle stringByAppendingPathComponent:@"Frameworks/AkamaiBAP.framework/AkamaiBAP"];
-    NSString *cp = [bundle stringByAppendingPathComponent:@"Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion"];
-    LOG(@"framework exists=%d", [[NSFileManager defaultManager] fileExistsAtPath:fw]);
-    LOG(@"companion exists=%d", [[NSFileManager defaultManager] fileExistsAtPath:cp]);
-
     dlerror();
     void *h = dlopen([fw UTF8String], RTLD_NOW | RTLD_GLOBAL);
-    LOG(@"dlopen(RTLD_NOW) handle=%p err=%s", h, dlerror() ?: "(null)");
-    if (!h) {
-        dlerror();
-        void *hc = dlopen([cp UTF8String], RTLD_NOW | RTLD_GLOBAL);
-        LOG(@"dlopen(companion) handle=%p err=%s", hc, dlerror() ?: "(null)");
-        dlerror();
-        h = dlopen([fw UTF8String], RTLD_NOW | RTLD_GLOBAL);
-        LOG(@"dlopen(AkamaiBAP retry) handle=%p err=%s", h, dlerror() ?: "(null)");
-    }
+    LOG(@"dlopen handle=%p err=%s", h, dlerror() ?: "(null)");
+    heartbeat(@"dlopen done");
 
-    int cnt = objc_getClassList(NULL, 0);
-    Class *classes = (Class *)malloc(sizeof(Class) * cnt);
-    cnt = objc_getClassList(classes, cnt);
-    NSMutableString *cyf = [NSMutableString string];
-    for (int i = 0; i < cnt; i++) {
-        NSString *n = NSStringFromClass(classes[i]);
-        if ([n hasPrefix:@"CYF"] || [n hasPrefix:@"MqSK"] || [n hasPrefix:@"OcLQ"] ||
-            [n hasPrefix:@"lcn"] || [n hasPrefix:@"MCU"]) [cyf appendFormat:@"%@ ", n];
-    }
-    LOG(@"CYF classes(%d total): %@", cnt, cyf);
-    free(classes);
+    gMon = objc_getClass("CYFMonitor");
+    gSsd = objc_getClass("CYFSecureSensorData");
+    gRsa = objc_getClass("CYFRSACrypt");
+    gMgr = objc_getClass("CYFManager");
+    LOG(@"classes mon=%p ssd=%p rsa=%p mgr=%p", gMon, gSsd, gRsa, gMgr);
 
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2ULL * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        runTests();
+    swizzleClass(gRsa, "addPublicKey:error:", &gOrigAddPublicKey, (IMP)hooked_addPublicKey);
+    swizzleInstance(gSsd, "initializeKeys", &gOrigInitializeKeys, (IMP)hooked_initializeKeys);
+    swizzleInstance(gSsd, "build:error:", &gOrigBuild, (IMP)hooked_build);
+    swizzleClass(gMon, "getSensorData", &gOrigGetSensorData, (IMP)hooked_getSensorData);
+    swizzleInstance(gMgr, "collectSensorData:", &gOrigCollect, (IMP)hooked_collect);
+    swizzleInstance(gMgr, "buildSensorData:", &gOrigBuildSensor, (IMP)hooked_buildSensor);
+
+    __block int beat = 0;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        phaseA_version();
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            heartbeat(@"tick after A");
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                phaseB_keys();
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                    phaseC_configure();
+                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                        phaseD_sensor();
+                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                            LOG(@"=== harness done ===");
+                            _exit(0);
+                        });
+                    });
+                });
+            });
+        });
     });
     return YES;
 }
+
+- (void)applicationDidEnterBackground:(UIApplication *)application {}
 @end
 
 int main(int argc, char *argv[]) {
     @autoreleasepool {
-        gArgc = argc; gArgv = argv;
         return UIApplicationMain(argc, argv, nil, NSStringFromClass([HarnessDelegate class]));
     }
 }
