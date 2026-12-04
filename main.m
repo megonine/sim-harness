@@ -183,7 +183,7 @@ int main(int argc, char **argv) {
         NSMutableString *cyf = [NSMutableString string];
         for (int i = 0; i < cnt; i++) {
             NSString *n = NSStringFromClass(classes[i]);
-            if ([n hasPrefix:@"CYF"] || [n hasPrefix:@"MqSK"] || [n hasPrefix:@"OcLQ"] || [n hasPrefix:@"lcn") {
+            if ([n hasPrefix:@"CYF"] || [n hasPrefix:@"MqSK"] || [n hasPrefix:@"OcLQ"] || [n hasPrefix:@"lcn"] || [n hasPrefix:@"MCU"]) {
                 [cyf appendFormat:@"%@ ", n];
             }
         }

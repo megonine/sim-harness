@@ -56,7 +56,7 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" Harness.app
-          xcrun simctl launch --console "$UDID" com.test.harness > launch.txt 2>&1 &
+          SIMCTL_CHILD_NSUnbufferedIO=YES xcrun simctl launch --console "$UDID" com.test.harness > launch.txt 2>&1 &
           LPID=$!
           sleep 75
           kill $LPID 2>/dev/null || true
@@ -77,3 +77,4 @@ jobs:
             launch.txt
             udid.txt
           if-no-files-found: ignore
+
