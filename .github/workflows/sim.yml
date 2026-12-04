@@ -42,8 +42,9 @@ jobs:
               -framework Foundation -framework UIKit \
               -Wl,-rpath,@executable_path/Frameworks
           cp Info.plist Harness.app/Info.plist
-          codesign -f -s - --deep Harness.app
-          file Harness.app/Harness Harness.app/Frameworks/AkamaiBAP.framework/AkamaiBAP
+          codesign -f -s - --entitlements entitlements.plist --deep Harness.app
+          codesign -d --entitlements :- Harness.app || true
+          file Harness.app/Harness
 
       - name: Run in simulator
         run: |
@@ -54,9 +55,8 @@ jobs:
           for DT in com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro \
                     com.apple.CoreSimulator.SimDeviceType.iPhone-17 \
                     com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro \
-                    com.apple.CoreSimulator.SimDeviceType.iPhone-16 \
-                    com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro; do
-            if xcrun simctl create harness "$DT" "$RUNTIME" > /tmp/udid.txt 2>/tmp/create_err.txt; then
+                    com.apple.CoreSimulator.SimDeviceType.iPhone-16; do
+            if xcrun simctl create "iPhone" "$DT" "$RUNTIME" > /tmp/udid.txt 2>/tmp/create_err.txt; then
               UDID=$(cat /tmp/udid.txt); break
             fi
             echo "create with $DT failed: $(cat /tmp/create_err.txt)"
@@ -66,19 +66,20 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" Harness.app
+          xcrun simctl listapps "$UDID" | grep -A3 fedex | head -20 || true
           run_case () {
             PHASE=$1
             BASEURL=$2
-            SAFE="p${PHASE}_$(echo "$BASEURL" | tr '/:.' '___')"
-            echo "===== phase=$PHASE base=$BASEURL tag=$SAFE ====="
+            SAFE="p${PHASE}"
+            echo "===== phase=$PHASE base=$BASEURL ====="
             SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_HARNESS_PHASE="$PHASE" SIMCTL_CHILD_HARNESS_BASE_URL="$BASEURL" \
-              xcrun simctl launch --console --terminate-running-process "$UDID" com.test.harness > "out_${SAFE}.txt" 2>&1 &
+              xcrun simctl launch --console --terminate-running-process "$UDID" com.fedex.mobile.home > "out_${SAFE}.txt" 2>&1 &
             LPID=$!
-            sleep 35
+            sleep 30
             kill $LPID 2>/dev/null || true
             echo "----- out_${SAFE}.txt -----"
             cat "out_${SAFE}.txt" || true
-            DATA=$(xcrun simctl get_app_container "$UDID" com.test.harness data 2>/dev/null || true)
+            DATA=$(xcrun simctl get_app_container "$UDID" com.fedex.mobile.home data 2>/dev/null || true)
             if [ -n "$DATA" ]; then
               cp -R "$DATA/Documents/." "docs_${SAFE}/" 2>/dev/null || true
               echo "----- crash.log (${SAFE}) -----"
@@ -87,10 +88,8 @@ jobs:
             echo
           }
           run_case 2 https://api.fedex.com
-          run_case 3 https://api.fedex.com
           run_case 4 https://api.fedex.com
-          run_case 4 https://www.fedex.com
-          DATA=$(xcrun simctl get_app_container "$UDID" com.test.harness data 2>/dev/null || true)
+          DATA=$(xcrun simctl get_app_container "$UDID" com.fedex.mobile.home data 2>/dev/null || true)
           echo "===== final Documents listing ====="
           ls -la "$DATA/Documents" 2>/dev/null || true
           echo "===== final harness.log ====="
