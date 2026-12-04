@@ -16,7 +16,6 @@ jobs:
       - name: Show environment
         run: |
           sw_vers
-          uname -a
           xcodebuild -version
           xcrun simctl list runtimes | head -20
 
@@ -24,7 +23,6 @@ jobs:
         run: |
           curl -sSL --retry 3 -o fw.zip "https://files.catbox.moe/gcol66.zip"
           python3 -c "import zipfile;zipfile.ZipFile('fw.zip').extractall('Frameworks')"
-          find Frameworks -maxdepth 3 -type f | sort
 
       - name: Build harness app
         run: |
@@ -44,7 +42,6 @@ jobs:
           cp Info.plist Harness.app/Info.plist
           codesign -f -s - --entitlements entitlements.plist --deep Harness.app
           codesign -d --entitlements :- Harness.app || true
-          file Harness.app/Harness
 
       - name: Run in simulator
         run: |
@@ -59,43 +56,35 @@ jobs:
             if xcrun simctl create "iPhone" "$DT" "$RUNTIME" > /tmp/udid.txt 2>/tmp/create_err.txt; then
               UDID=$(cat /tmp/udid.txt); break
             fi
-            echo "create with $DT failed: $(cat /tmp/create_err.txt)"
           done
           if [ -z "$UDID" ]; then echo "NO SIMULATOR DEVICE"; exit 1; fi
           echo "UDID=$UDID" | tee udid.txt
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" Harness.app
-          xcrun simctl listapps "$UDID" | grep -A3 fedex | head -20 || true
+          xcrun simctl install "$UDID" Harness.app || exit 3
           run_case () {
             PHASE=$1
             BASEURL=$2
-            SAFE="p${PHASE}"
             echo "===== phase=$PHASE base=$BASEURL ====="
             SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_HARNESS_PHASE="$PHASE" SIMCTL_CHILD_HARNESS_BASE_URL="$BASEURL" \
-              xcrun simctl launch --console --terminate-running-process "$UDID" com.fedex.mobile.home > "out_${SAFE}.txt" 2>&1 &
-            LPID=$!
-            sleep 30
-            kill $LPID 2>/dev/null || true
-            echo "----- out_${SAFE}.txt -----"
-            cat "out_${SAFE}.txt" || true
+              xcrun simctl launch --terminate-running-process "$UDID" com.fedex.mobile.home || true
+            sleep 25
+            xcrun simctl terminate "$UDID" com.fedex.mobile.home || true
             DATA=$(xcrun simctl get_app_container "$UDID" com.fedex.mobile.home data 2>/dev/null || true)
+            echo "DATA=$DATA" | tee -a containers.txt
             if [ -n "$DATA" ]; then
-              cp -R "$DATA/Documents/." "docs_${SAFE}/" 2>/dev/null || true
-              echo "----- crash.log (${SAFE}) -----"
+              cp -R "$DATA/Documents/." "docs_p${PHASE}/" 2>/dev/null || true
+              echo "----- harness.log (phase $PHASE) -----"
+              cat "$DATA/Documents/harness.log" 2>/dev/null || true
+              echo "----- sensor.txt (phase $PHASE) -----"
+              cat "$DATA/Documents/sensor.txt" 2>/dev/null || true
+              echo "----- crash.log (phase $PHASE) -----"
               cat "$DATA/Documents/crash.log" 2>/dev/null || true
             fi
             echo
           }
           run_case 2 https://api.fedex.com
           run_case 4 https://api.fedex.com
-          DATA=$(xcrun simctl get_app_container "$UDID" com.fedex.mobile.home data 2>/dev/null || true)
-          echo "===== final Documents listing ====="
-          ls -la "$DATA/Documents" 2>/dev/null || true
-          echo "===== final harness.log ====="
-          cat "$DATA/Documents/harness.log" 2>/dev/null || true
-          echo "===== final sensor.txt ====="
-          cat "$DATA/Documents/sensor.txt" 2>/dev/null || true
           echo "===== simulator crash reports ====="
           find ~/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs -name '*.ips' 2>/dev/null | head || true
 
@@ -105,7 +94,7 @@ jobs:
         with:
           name: harness-output
           path: |
-            out_*.txt
-            docs_*/
+            docs_p*/
             udid.txt
+            containers.txt
           if-no-files-found: ignore
