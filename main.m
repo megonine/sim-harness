@@ -19,7 +19,6 @@
 #import <string.h>
 #import <mach-o/dyld.h>
 #import <mach-o/loader.h>
-#import <mach/mach_vm.h>
 
 /* ------------------------------------------------------------------ logging
  * MRC: everything that outlives the pool must be retained.
