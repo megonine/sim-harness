@@ -235,7 +235,7 @@ static void logRequest(id req, const char *tag) {
 
 static void logResponse(id resp, id data, id err, const char *tag) {
     @try {
-        NSString *line = [NSString stringWithFormat:@"RESP %@", tag];
+        NSString *line = [NSString stringWithFormat:@"RESP %s", tag];
         if ([resp isKindOfClass:[NSHTTPURLResponse class]]) {
             NSHTTPURLResponse *h = (NSHTTPURLResponse *)resp;
             NSString *u = [[h URL] absoluteString];
