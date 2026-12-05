@@ -24,7 +24,7 @@ jobs:
           curl -sSL --retry 3 -o fw.zip "https://files.catbox.moe/gcol66.zip"
           python3 -c "import zipfile;zipfile.ZipFile('fw.zip').extractall('Frameworks')"
 
-      - name: Build harness apps (FedEx identity + control, no entitlements)
+      - name: Build harness apps (FedEx identity + control)
         run: |
           set -x
           SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
@@ -32,24 +32,24 @@ jobs:
               -isysroot "$SDK" main.m -o Harness.bin \
               -framework Foundation -framework UIKit -framework WebKit -framework Security \
               -Wl,-rpath,@executable_path/Frameworks
-          for APP in HarnessFedEx HarnessCtl; do
+          build_app () {
+            APP=$1
+            PLIST=$2
             rm -rf $APP.app
             mkdir -p $APP.app/Frameworks
             cp Harness.bin $APP.app/Harness
             cp -R Frameworks/AkamaiBAP.framework $APP.app/Frameworks/
             cp -R Frameworks/AkamaiBAP-companion.framework $APP.app/Frameworks/
-          done
-          python3 patch_sim.py HarnessFedEx.app/Frameworks/AkamaiBAP.framework/AkamaiBAP \
-                                 HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
-          cp -R HarnessFedEx.app/Frameworks/AkamaiBAP.framework HarnessCtl.app/Frameworks/
-          cp -R HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework HarnessCtl.app/Frameworks/
-          cp Info_fedex.plist HarnessFedEx.app/Info.plist
-          cp Info_ctl.plist HarnessCtl.app/Info.plist
-          codesign -f -s - HarnessFedEx.app/Frameworks/AkamaiBAP.framework/AkamaiBAP
-          codesign -f -s - HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
-          codesign -f -s - HarnessFedEx.app
-          codesign -f -s - HarnessCtl.app
-          file HarnessFedEx.app/Harness
+            python3 patch_sim.py $APP.app/Frameworks/AkamaiBAP.framework/AkamaiBAP \
+                                   $APP.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
+            codesign -f -s - $APP.app/Frameworks/AkamaiBAP.framework/AkamaiBAP
+            codesign -f -s - $APP.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
+            cp $PLIST $APP.app/Info.plist
+            codesign -f -s - $APP.app
+          }
+          build_app HarnessFedEx Info_fedex.plist
+          build_app HarnessCtl Info_ctl.plist
+          file HarnessFedEx.app/Harness HarnessCtl.app/Harness
 
       - name: Run in simulator
         run: |
@@ -71,15 +71,16 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" HarnessFedEx.app || true
           xcrun simctl install "$UDID" HarnessCtl.app || true
-          xcrun simctl listapps "$UDID" | grep -E 'CFBundleIdentifier|fedex|test.harness' | head -20 || true
           run_case () {
             APPID=$1
             PHASE=$2
             TAG=$3
-            echo "===== case $TAG app=$APPID phase=$PHASE ====="
-            SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_HARNESS_PHASE="$PHASE" SIMCTL_CHILD_HARNESS_BASE_URL="https://api.fedex.com" \
+            shift 3
+            echo "===== case $TAG app=$APPID phase=$PHASE env=$* ====="
+            env SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_HARNESS_PHASE="$PHASE" \
+                SIMCTL_CHILD_HARNESS_BASE_URL="https://api.fedex.com" "$@" \
               xcrun simctl launch --terminate-running-process "$UDID" "$APPID" || true
-            sleep 32
+            sleep 42
             xcrun simctl terminate "$UDID" "$APPID" || true
             DATA=$(xcrun simctl get_app_container "$UDID" "$APPID" data 2>/dev/null || true)
             echo "DATA=$DATA" | tee -a containers.txt
@@ -87,15 +88,15 @@ jobs:
               rm -rf "docs_${TAG}"; mkdir -p "docs_${TAG}"
               cp -R "$DATA/Documents/." "docs_${TAG}/" 2>/dev/null || true
               echo "----- ${TAG} harness.log (tail) -----"
-              tail -n 400 "$DATA/Documents/harness.log" 2>/dev/null || true
+              tail -n 500 "$DATA/Documents/harness.log" 2>/dev/null || true
               echo "----- ${TAG} files -----"
               ls -la "$DATA/Documents" 2>/dev/null || true
             fi
             echo
           }
-          run_case com.fedex.mobile.home 3 fedex_p3
-          run_case com.test.harness 3 ctl_p3a
-          run_case com.test.harness 3 ctl_p3b
+          run_case com.fedex.mobile.home 3 fedex_p3_comma SIMCTL_CHILD_HARNESS_MODEL="iPhone15,3" SIMCTL_CHILD_HARNESS_IP="203.0.113.7" SIMCTL_CHILD_HARNESS_JSVER="1"
+          run_case com.fedex.mobile.home 3 fedex_p3_plain
+          run_case com.test.harness 3 ctl_p3
           run_case com.test.harness 2 ctl_p2
           echo "===== crash reports ====="
           find ~/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs -name '*.ips' 2>/dev/null | head || true

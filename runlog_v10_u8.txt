@@ -1,0 +1,1024 @@
+RUN 47572389605 completed success d32b56f6
+JOB 145837949777 run completed success
+LOG len 122574
+﻿2026-12-05T21:39:08.2522820Z Current runner version: '2.338.2'
+2026-12-05T21:39:08.2548130Z ##[group]Runner Image Provisioner
+2026-12-05T21:39:08.2548730Z Hosted Compute Agent
+2026-12-05T21:39:08.2549100Z Version: 20261111.635
+2026-12-05T21:39:08.2549520Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T21:39:08.2550000Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T21:39:08.2550460Z Worker ID: {bf408174-2ded-4953-af71-c712d29ee2b7}
+2026-12-05T21:39:08.2550940Z Region: westus
+2026-12-05T21:39:08.2551330Z Cloud: MacCloud
+2026-12-05T21:39:08.2551750Z ##[endgroup]
+2026-12-05T21:39:08.2552870Z ##[group]Operating System
+2026-12-05T21:39:08.2553290Z macOS
+2026-12-05T21:39:08.2553620Z 15.8.2
+2026-12-05T21:39:08.2553940Z 24H232
+2026-12-05T21:39:08.2554280Z ##[endgroup]
+2026-12-05T21:39:08.2554630Z ##[group]Runner Image
+2026-12-05T21:39:08.2555000Z Image: macos-15-arm64
+2026-12-05T21:39:08.2555360Z Version: 20261130.0572.1
+2026-12-05T21:39:08.2556240Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20261130.0572/images/macos/macos-15-arm64-Readme.md
+2026-12-05T21:39:08.2557290Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20261130.0572
+2026-12-05T21:39:08.2557960Z ##[endgroup]
+2026-12-05T21:39:08.2558830Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T21:39:08.2560520Z Contents: read
+2026-12-05T21:39:08.2561000Z Metadata: read
+2026-12-05T21:39:08.2561360Z Packages: read
+2026-12-05T21:39:08.2561720Z ##[endgroup]
+2026-12-05T21:39:08.2563470Z Secret source: Actions
+2026-12-05T21:39:08.2564060Z Cache mode: write
+2026-12-05T21:39:08.2564520Z Prepare workflow directory
+2026-12-05T21:39:08.2787920Z Prepare all required actions
+2026-12-05T21:39:08.2840560Z Getting action download info
+2026-12-05T21:39:08.4493930Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T21:39:08.7407230Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-05T21:39:09.0567540Z Complete job name: run
+2026-12-05T21:39:09.1273210Z ##[group]Run actions/checkout@v4
+2026-12-05T21:39:09.1273880Z with:
+2026-12-05T21:39:09.1274230Z   repository: megonine/sim-harness
+2026-12-05T21:39:09.1277000Z   token: ***
+2026-12-05T21:39:09.1277320Z   ssh-strict: true
+2026-12-05T21:39:09.1277650Z   ssh-user: git
+2026-12-05T21:39:09.1277990Z   persist-credentials: true
+2026-12-05T21:39:09.1278350Z   clean: true
+2026-12-05T21:39:09.1278690Z   sparse-checkout-cone-mode: true
+2026-12-05T21:39:09.1279080Z   fetch-depth: 1
+2026-12-05T21:39:09.1279390Z   fetch-tags: false
+2026-12-05T21:39:09.1279730Z   show-progress: true
+2026-12-05T21:39:09.1280070Z   lfs: false
+2026-12-05T21:39:09.1280370Z   submodules: false
+2026-12-05T21:39:09.1280810Z   set-safe-directory: true
+2026-12-05T21:39:09.1281180Z   allow-unsafe-pr-checkout: false
+2026-12-05T21:39:09.1281690Z ##[endgroup]
+2026-12-05T21:39:09.5166730Z Syncing repository: megonine/sim-harness
+2026-12-05T21:39:09.5168300Z ##[group]Getting Git version info
+2026-12-05T21:39:09.5169080Z Working directory is '/Users/runner/work/sim-harness/sim-harness'
+2026-12-05T21:39:09.5169870Z [command]/opt/homebrew/bin/git version
+2026-12-05T21:39:09.5638950Z git version 2.56.1
+2026-12-05T21:39:09.5650460Z ##[endgroup]
+2026-12-05T21:39:09.5656970Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/82c9c2b1-179c-40ba-89ba-75111c8683ab/.gitconfig'
+2026-12-05T21:39:09.5663620Z Temporarily overriding HOME='/Users/runner/work/_temp/82c9c2b1-179c-40ba-89ba-75111c8683ab' before making global git config changes
+2026-12-05T21:39:09.5664600Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T21:39:09.5667730Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/sim-harness/sim-harness
+2026-12-05T21:39:09.5756000Z Deleting the contents of '/Users/runner/work/sim-harness/sim-harness'
+2026-12-05T21:39:09.5758820Z ##[group]Initializing the repository
+2026-12-05T21:39:09.5762660Z [command]/opt/homebrew/bin/git init /Users/runner/work/sim-harness/sim-harness
+2026-12-05T21:39:09.6006520Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T21:39:09.6007630Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T21:39:09.6008960Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T21:39:09.6009630Z hint: call:
+2026-12-05T21:39:09.6009950Z hint:
+2026-12-05T21:39:09.6010370Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T21:39:09.6010840Z hint:
+2026-12-05T21:39:09.6011290Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T21:39:09.6012010Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T21:39:09.6012590Z hint:
+2026-12-05T21:39:09.6012940Z hint: 	git branch -m <name>
+2026-12-05T21:39:09.6013340Z hint:
+2026-12-05T21:39:09.6013860Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T21:39:09.6014660Z Initialized empty Git repository in /Users/runner/work/sim-harness/sim-harness/.git/
+2026-12-05T21:39:09.6026370Z [command]/opt/homebrew/bin/git remote add origin https://github.com/megonine/sim-harness
+2026-12-05T21:39:09.6112250Z ##[endgroup]
+2026-12-05T21:39:09.6114850Z ##[group]Disabling automatic garbage collection
+2026-12-05T21:39:09.6115960Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-05T21:39:09.6224310Z ##[endgroup]
+2026-12-05T21:39:09.6224930Z ##[group]Setting up auth
+2026-12-05T21:39:09.6227530Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T21:39:09.6299990Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T21:39:09.7441070Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T21:39:09.7518870Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T21:39:09.8431380Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T21:39:09.8508220Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T21:39:10.0221570Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T21:39:10.0447860Z ##[endgroup]
+2026-12-05T21:39:10.0449330Z ##[group]Fetching the repository
+2026-12-05T21:39:10.0451080Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d32b56f6703a331b2e6784762721bb36d03e1dd0:refs/remotes/origin/main
+2026-12-05T21:39:10.6890710Z From https://github.com/megonine/sim-harness
+2026-12-05T21:39:10.6897440Z  * [new ref]         d32b56f6703a331b2e6784762721bb36d03e1dd0 -> origin/main
+2026-12-05T21:39:10.6913280Z ##[endgroup]
+2026-12-05T21:39:10.6914220Z ##[group]Determining the checkout info
+2026-12-05T21:39:10.6915130Z ##[endgroup]
+2026-12-05T21:39:10.6915830Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-05T21:39:10.7024510Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T21:39:10.7086390Z ##[group]Checking out the ref
+2026-12-05T21:39:10.7098840Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-05T21:39:10.7399920Z Switched to a new branch 'main'
+2026-12-05T21:39:10.7503200Z branch 'main' set up to track 'origin/main'.
+2026-12-05T21:39:10.7807750Z ##[endgroup]
+2026-12-05T21:39:10.8037940Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-05T21:39:10.8041680Z d32b56f6703a331b2e6784762721bb36d03e1dd0
+2026-12-05T21:39:10.8201550Z ##[group]Run sw_vers
+2026-12-05T21:39:10.8202730Z sw_vers
+2026-12-05T21:39:10.8203420Z xcodebuild -version
+2026-12-05T21:39:10.8204150Z xcrun simctl list runtimes | head -20
+2026-12-05T21:39:10.8255950Z shell: /bin/bash -e {0}
+2026-12-05T21:39:10.8257790Z ##[endgroup]
+2026-12-05T21:39:10.9164680Z ProductName:		macOS
+2026-12-05T21:39:10.9369780Z ProductVersion:		15.8.2
+2026-12-05T21:39:10.9384990Z BuildVersion:		24H232
+2026-12-05T21:39:11.1576110Z Xcode 16.4
+2026-12-05T21:39:11.1593060Z Build version 16F6
+2026-12-05T21:39:36.1666100Z == Runtimes ==
+2026-12-05T21:39:36.1688340Z iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+2026-12-05T21:39:36.1721530Z iOS 18.6 (18.6 - 22G86) - com.apple.CoreSimulator.SimRuntime.iOS-18-6
+2026-12-05T21:39:36.1745800Z iOS 26.0 (26.0.1 - 23A8464) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+2026-12-05T21:39:36.1755750Z iOS 26.1 (26.1 - 23B86) - com.apple.CoreSimulator.SimRuntime.iOS-26-1
+2026-12-05T21:39:36.1756980Z iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+2026-12-05T21:39:36.1758610Z tvOS 18.5 (18.5 - 22L572) - com.apple.CoreSimulator.SimRuntime.tvOS-18-5
+2026-12-05T21:39:36.1759560Z tvOS 26.1 (26.1 - 23J579) - com.apple.CoreSimulator.SimRuntime.tvOS-26-1
+2026-12-05T21:39:36.1762010Z tvOS 26.2 (26.2 - 23K51) - com.apple.CoreSimulator.SimRuntime.tvOS-26-2
+2026-12-05T21:39:36.1845310Z watchOS 11.5 (11.5 - 22T572) - com.apple.CoreSimulator.SimRuntime.watchOS-11-5
+2026-12-05T21:39:36.1897910Z watchOS 26.1 (26.1 - 23S36) - com.apple.CoreSimulator.SimRuntime.watchOS-26-1
+2026-12-05T21:39:36.1945120Z watchOS 26.2 (26.2 - 23S303) - com.apple.CoreSimulator.SimRuntime.watchOS-26-2
+2026-12-05T21:39:36.2027500Z visionOS 2.3 (2.3 - 22N895) - com.apple.CoreSimulator.SimRuntime.xrOS-2-3
+2026-12-05T21:39:36.2066740Z visionOS 2.4 (2.4 - 22O237) - com.apple.CoreSimulator.SimRuntime.xrOS-2-4
+2026-12-05T21:39:36.2085930Z visionOS 2.5 (2.5 - 22O473) - com.apple.CoreSimulator.SimRuntime.xrOS-2-5
+2026-12-05T21:39:36.2086890Z visionOS 26.1 (26.1 - 23N47) - com.apple.CoreSimulator.SimRuntime.xrOS-26-1
+2026-12-05T21:39:36.2087590Z visionOS 26.2 (26.2 - 23N301) - com.apple.CoreSimulator.SimRuntime.xrOS-26-2
+2026-12-05T21:39:36.2210170Z ##[group]Run curl -sSL --retry 3 -o fw.zip "https://files.catbox.moe/gcol66.zip"
+2026-12-05T21:39:36.2210820Z curl -sSL --retry 3 -o fw.zip "https://files.catbox.moe/gcol66.zip"
+2026-12-05T21:39:36.2211460Z python3 -c "import zipfile;zipfile.ZipFile('fw.zip').extractall('Frameworks')"
+2026-12-05T21:39:36.4495580Z shell: /bin/bash -e {0}
+2026-12-05T21:39:36.4496010Z ##[endgroup]
+2026-12-05T21:39:37.2413160Z ##[group]Run set -x
+2026-12-05T21:39:37.2413600Z set -x
+2026-12-05T21:39:37.2413840Z SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
+2026-12-05T21:39:37.2414270Z xcrun -sdk iphonesimulator clang -arch arm64 -mios-simulator-version-min=16.0 \
+2026-12-05T21:39:37.2414690Z     -isysroot "$SDK" main.m -o Harness.bin \
+2026-12-05T21:39:37.2415180Z     -framework Foundation -framework UIKit -framework WebKit -framework Security \
+2026-12-05T21:39:37.2415990Z     -Wl,-rpath,@executable_path/Frameworks
+2026-12-05T21:39:37.2416370Z for APP in HarnessFedEx HarnessCtl; do
+2026-12-05T21:39:37.2416680Z   rm -rf $APP.app
+2026-12-05T21:39:37.2416950Z   mkdir -p $APP.app/Frameworks
+2026-12-05T21:39:37.2417460Z   cp Harness.bin $APP.app/Harness
+2026-12-05T21:39:37.2417830Z   cp -R Frameworks/AkamaiBAP.framework $APP.app/Frameworks/
+2026-12-05T21:39:37.2418450Z   cp -R Frameworks/AkamaiBAP-companion.framework $APP.app/Frameworks/
+2026-12-05T21:39:37.2418840Z done
+2026-12-05T21:39:37.2419290Z python3 patch_sim.py HarnessFedEx.app/Frameworks/AkamaiBAP.framework/AkamaiBAP \
+2026-12-05T21:39:37.2420000Z                        HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
+2026-12-05T21:39:37.2420750Z cp -R HarnessFedEx.app/Frameworks/AkamaiBAP.framework HarnessCtl.app/Frameworks/
+2026-12-05T21:39:37.2435040Z cp -R HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework HarnessCtl.app/Frameworks/
+2026-12-05T21:39:37.2435580Z cp Info_fedex.plist HarnessFedEx.app/Info.plist
+2026-12-05T21:39:37.2436050Z cp Info_ctl.plist HarnessCtl.app/Info.plist
+2026-12-05T21:39:37.2436500Z codesign -f -s - HarnessFedEx.app/Frameworks/AkamaiBAP.framework/AkamaiBAP
+2026-12-05T21:39:37.2437210Z codesign -f -s - HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
+2026-12-05T21:39:37.2437740Z codesign -f -s - HarnessFedEx.app
+2026-12-05T21:39:37.2438120Z codesign -f -s - HarnessCtl.app
+2026-12-05T21:39:37.2438410Z file HarnessFedEx.app/Harness
+2026-12-05T21:39:37.2474110Z shell: /bin/bash -e {0}
+2026-12-05T21:39:37.2475550Z ##[endgroup]
+2026-12-05T21:39:37.2848470Z ++ xcrun --sdk iphonesimulator --show-sdk-path
+2026-12-05T21:39:39.6254570Z + SDK=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk
+2026-12-05T21:39:39.6259110Z + xcrun -sdk iphonesimulator clang -arch arm64 -mios-simulator-version-min=16.0 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk main.m -o Harness.bin -framework Foundation -framework UIKit -framework WebKit -framework Security -Wl,-rpath,@executable_path/Frameworks
+2026-12-05T21:39:41.7237430Z + for APP in HarnessFedEx HarnessCtl
+2026-12-05T21:39:41.7238870Z + rm -rf HarnessFedEx.app
+2026-12-05T21:39:41.7306060Z + mkdir -p HarnessFedEx.app/Frameworks
+2026-12-05T21:39:41.7353630Z + cp Harness.bin HarnessFedEx.app/Harness
+2026-12-05T21:39:41.7397380Z + cp -R Frameworks/AkamaiBAP.framework HarnessFedEx.app/Frameworks/
+2026-12-05T21:39:41.7455810Z + cp -R Frameworks/AkamaiBAP-companion.framework HarnessFedEx.app/Frameworks/
+2026-12-05T21:39:41.7525380Z + for APP in HarnessFedEx HarnessCtl
+2026-12-05T21:39:41.7526120Z + rm -rf HarnessCtl.app
+2026-12-05T21:39:41.7562750Z + mkdir -p HarnessCtl.app/Frameworks
+2026-12-05T21:39:41.7599440Z + cp Harness.bin HarnessCtl.app/Harness
+2026-12-05T21:39:41.7637460Z + cp -R Frameworks/AkamaiBAP.framework HarnessCtl.app/Frameworks/
+2026-12-05T21:39:41.7703050Z + cp -R Frameworks/AkamaiBAP-companion.framework HarnessCtl.app/Frameworks/
+2026-12-05T21:39:41.7758580Z + python3 patch_sim.py HarnessFedEx.app/Frameworks/AkamaiBAP.framework/AkamaiBAP HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
+2026-12-05T21:39:41.8052010Z   HarnessFedEx.app/Frameworks/AkamaiBAP.framework/AkamaiBAP: LC_BUILD_VERSION platform 2 -> 7
+2026-12-05T21:39:41.8053070Z   HarnessFedEx.app/Frameworks/AkamaiBAP.framework/AkamaiBAP: patched 1 command(s)
+2026-12-05T21:39:41.8053690Z   HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion: LC_BUILD_VERSION platform 2 -> 7
+2026-12-05T21:39:41.8054500Z   HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion: patched 1 command(s)
+2026-12-05T21:39:41.8069660Z + cp -R HarnessFedEx.app/Frameworks/AkamaiBAP.framework HarnessCtl.app/Frameworks/
+2026-12-05T21:39:41.8119810Z + cp -R HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework HarnessCtl.app/Frameworks/
+2026-12-05T21:39:41.8189630Z + cp Info_fedex.plist HarnessFedEx.app/Info.plist
+2026-12-05T21:39:41.8234150Z + cp Info_ctl.plist HarnessCtl.app/Info.plist
+2026-12-05T21:39:41.8267080Z + codesign -f -s - HarnessFedEx.app/Frameworks/AkamaiBAP.framework/AkamaiBAP
+2026-12-05T21:39:41.8443540Z HarnessFedEx.app/Frameworks/AkamaiBAP.framework/AkamaiBAP: replacing existing signature
+2026-12-05T21:39:41.8515490Z + codesign -f -s - HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
+2026-12-05T21:39:41.8613430Z HarnessFedEx.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion: replacing existing signature
+2026-12-05T21:39:41.8662980Z + codesign -f -s - HarnessFedEx.app
+2026-12-05T21:39:41.8729950Z HarnessFedEx.app: replacing existing signature
+2026-12-05T21:39:41.8803230Z + codesign -f -s - HarnessCtl.app
+2026-12-05T21:39:41.8868060Z HarnessCtl.app: replacing existing signature
+2026-12-05T21:39:41.8940950Z + file HarnessFedEx.app/Harness
+2026-12-05T21:39:41.9086640Z HarnessFedEx.app/Harness: Mach-O 64-bit executable arm64
+2026-12-05T21:39:41.9121300Z ##[group]Run set -x
+2026-12-05T21:39:41.9121620Z set -x
+2026-12-05T21:39:41.9122260Z RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;d=json.load(sys.stdin);rs=[r['identifier'] for r in d['runtimes'] if 'iOS' in r['name'] and r.get('isAvailable')];print(rs[-1])")
+2026-12-05T21:39:41.9122930Z echo "RUNTIME=$RUNTIME"
+2026-12-05T21:39:41.9123130Z UDID=""
+2026-12-05T21:39:41.9123450Z for DT in com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro \
+2026-12-05T21:39:41.9123900Z           com.apple.CoreSimulator.SimDeviceType.iPhone-17 \
+2026-12-05T21:39:41.9124290Z           com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro \
+2026-12-05T21:39:41.9124780Z           com.apple.CoreSimulator.SimDeviceType.iPhone-16; do
+2026-12-05T21:39:41.9125300Z   if xcrun simctl create "iPhone" "$DT" "$RUNTIME" > /tmp/udid.txt 2>/tmp/create_err.txt; then
+2026-12-05T21:39:41.9125810Z     UDID=$(cat /tmp/udid.txt); break
+2026-12-05T21:39:41.9126030Z   fi
+2026-12-05T21:39:41.9126300Z done
+2026-12-05T21:39:41.9126550Z if [ -z "$UDID" ]; then echo "NO SIMULATOR DEVICE"; exit 1; fi
+2026-12-05T21:39:41.9126840Z echo "UDID=$UDID" | tee udid.txt
+2026-12-05T21:39:41.9127080Z xcrun simctl boot "$UDID" || true
+2026-12-05T21:39:41.9127350Z xcrun simctl bootstatus "$UDID" -b
+2026-12-05T21:39:41.9176320Z xcrun simctl install "$UDID" HarnessFedEx.app || true
+2026-12-05T21:39:41.9176700Z xcrun simctl install "$UDID" HarnessCtl.app || true
+2026-12-05T21:39:41.9177220Z xcrun simctl listapps "$UDID" | grep -E 'CFBundleIdentifier|fedex|test.harness' | head -20 || true
+2026-12-05T21:39:41.9177630Z run_case () {
+2026-12-05T21:39:41.9177790Z   APPID=$1
+2026-12-05T21:39:41.9177940Z   PHASE=$2
+2026-12-05T21:39:41.9178100Z   TAG=$3
+2026-12-05T21:39:41.9178380Z   echo "===== case $TAG app=$APPID phase=$PHASE ====="
+2026-12-05T21:39:41.9178900Z   SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_HARNESS_PHASE="$PHASE" SIMCTL_CHILD_HARNESS_BASE_URL="https://api.fedex.com" \
+2026-12-05T21:39:41.9179530Z     xcrun simctl launch --terminate-running-process "$UDID" "$APPID" || true
+2026-12-05T21:39:41.9179830Z   sleep 32
+2026-12-05T21:39:41.9180020Z   xcrun simctl terminate "$UDID" "$APPID" || true
+2026-12-05T21:39:41.9180380Z   DATA=$(xcrun simctl get_app_container "$UDID" "$APPID" data 2>/dev/null || true)
+2026-12-05T21:39:41.9180730Z   echo "DATA=$DATA" | tee -a containers.txt
+2026-12-05T21:39:41.9181030Z   if [ -n "$DATA" ]; then
+2026-12-05T21:39:41.9181250Z     rm -rf "docs_${TAG}"; mkdir -p "docs_${TAG}"
+2026-12-05T21:39:41.9181550Z     cp -R "$DATA/Documents/." "docs_${TAG}/" 2>/dev/null || true
+2026-12-05T21:39:41.9181880Z     echo "----- ${TAG} harness.log (tail) -----"
+2026-12-05T21:39:41.9182220Z     tail -n 400 "$DATA/Documents/harness.log" 2>/dev/null || true
+2026-12-05T21:39:41.9182530Z     echo "----- ${TAG} files -----"
+2026-12-05T21:39:41.9182800Z     ls -la "$DATA/Documents" 2>/dev/null || true
+2026-12-05T21:39:41.9183030Z   fi
+2026-12-05T21:39:41.9183190Z   echo
+2026-12-05T21:39:41.9183380Z }
+2026-12-05T21:39:41.9183540Z run_case com.fedex.mobile.home 3 fedex_p3
+2026-12-05T21:39:41.9183810Z run_case com.test.harness 3 ctl_p3a
+2026-12-05T21:39:41.9184050Z run_case com.test.harness 3 ctl_p3b
+2026-12-05T21:39:41.9184740Z run_case com.test.harness 2 ctl_p2
+2026-12-05T21:39:41.9184960Z echo "===== crash reports ====="
+2026-12-05T21:39:41.9185380Z find ~/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs -name '*.ips' 2>/dev/null | head || true
+2026-12-05T21:39:41.9341900Z shell: /bin/bash -e {0}
+2026-12-05T21:39:41.9342500Z ##[endgroup]
+2026-12-05T21:39:41.9625010Z ++ xcrun simctl list runtimes -j
+2026-12-05T21:39:41.9632400Z ++ python3 -c 'import json,sys;d=json.load(sys.stdin);rs=[r['\''identifier'\''] for r in d['\''runtimes'\''] if '\''iOS'\'' in r['\''name'\''] and r.get('\''isAvailable'\'')];print(rs[-1])'
+2026-12-05T21:39:42.4476380Z + RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-26-2
+2026-12-05T21:39:42.4477260Z RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-26-2
+2026-12-05T21:39:42.4477720Z + echo RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-26-2
+2026-12-05T21:39:42.4478060Z + UDID=
+2026-12-05T21:39:42.4478810Z + for DT in com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro com.apple.CoreSimulator.SimDeviceType.iPhone-16
+2026-12-05T21:39:42.4479970Z + xcrun simctl create iPhone com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-2
+2026-12-05T21:39:42.7733320Z ++ cat /tmp/udid.txt
+2026-12-05T21:39:42.7776110Z + UDID=2291018F-2A69-450B-A0F9-63E10F0F76F2
+2026-12-05T21:39:42.7776500Z + break
+2026-12-05T21:39:42.7776700Z + '[' -z 2291018F-2A69-450B-A0F9-63E10F0F76F2 ']'
+2026-12-05T21:39:42.7782470Z + echo UDID=2291018F-2A69-450B-A0F9-63E10F0F76F2
+2026-12-05T21:39:42.7783400Z + tee udid.txt
+2026-12-05T21:39:42.7822870Z UDID=2291018F-2A69-450B-A0F9-63E10F0F76F2
+2026-12-05T21:39:42.7823400Z + xcrun simctl boot 2291018F-2A69-450B-A0F9-63E10F0F76F2
+2026-12-05T21:39:46.4696890Z + xcrun simctl bootstatus 2291018F-2A69-450B-A0F9-63E10F0F76F2 -b
+2026-12-05T21:40:33.6641320Z Monitoring boot status for iPhone (2291018F-2A69-450B-A0F9-63E10F0F76F2).
+2026-12-05T21:40:33.6855710Z [2026-12-05 21:40:33 +0000] Status=2, isTerminal=NO, Elapsed=00:49.
+2026-12-05T21:40:33.7013120Z 	Waiting on Data Migration
+2026-12-05T21:40:33.7199570Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:33.7413090Z 		Migration Elapsed:00:39 seconds
+2026-12-05T21:40:33.7517540Z 
+2026-12-05T21:40:34.6594750Z [2026-12-05 21:40:34 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
+2026-12-05T21:40:34.6696850Z 	Waiting on Data Migration
+2026-12-05T21:40:34.6800900Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:34.6907990Z 		Migration Elapsed:00:40 seconds
+2026-12-05T21:40:34.7022970Z 
+2026-12-05T21:40:35.6978530Z [2026-12-05 21:40:35 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
+2026-12-05T21:40:35.7084130Z 	Waiting on Data Migration
+2026-12-05T21:40:35.7086820Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:35.7204140Z 		Migration Elapsed:00:41 seconds
+2026-12-05T21:40:35.7309460Z 
+2026-12-05T21:40:36.7351010Z [2026-12-05 21:40:36 +0000] Status=2, isTerminal=NO, Elapsed=00:53.
+2026-12-05T21:40:36.7353950Z 	Waiting on Data Migration
+2026-12-05T21:40:36.7456360Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:36.7559330Z 		Migration Elapsed:00:42 seconds
+2026-12-05T21:40:36.7662140Z 
+2026-12-05T21:40:37.6918090Z [2026-12-05 21:40:37 +0000] Status=2, isTerminal=NO, Elapsed=00:53.
+2026-12-05T21:40:37.7021530Z 	Waiting on Data Migration
+2026-12-05T21:40:37.7122190Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:37.7224360Z 		Migration Elapsed:00:43 seconds
+2026-12-05T21:40:37.7325620Z 
+2026-12-05T21:40:38.6628780Z [2026-12-05 21:40:38 +0000] Status=2, isTerminal=NO, Elapsed=00:54.
+2026-12-05T21:40:38.6645220Z 	Waiting on Data Migration
+2026-12-05T21:40:38.6759000Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:38.6837790Z 		Migration Elapsed:00:44 seconds
+2026-12-05T21:40:38.6939670Z 
+2026-12-05T21:40:39.6780040Z [2026-12-05 21:40:39 +0000] Status=2, isTerminal=NO, Elapsed=00:55.
+2026-12-05T21:40:39.6868250Z 	Waiting on Data Migration
+2026-12-05T21:40:39.7017970Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:39.7159680Z 		Migration Elapsed:00:45 seconds
+2026-12-05T21:40:39.7164350Z 
+2026-12-05T21:40:40.6583650Z [2026-12-05 21:40:40 +0000] Status=2, isTerminal=NO, Elapsed=00:56.
+2026-12-05T21:40:40.6735270Z 	Waiting on Data Migration
+2026-12-05T21:40:40.6775180Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:40.6776220Z 		Migration Elapsed:00:46 seconds
+2026-12-05T21:40:40.6776990Z 
+2026-12-05T21:40:41.6567490Z [2026-12-05 21:40:41 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
+2026-12-05T21:40:41.6583570Z 	Waiting on Data Migration
+2026-12-05T21:40:41.6586470Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:41.6587440Z 		Migration Elapsed:00:47 seconds
+2026-12-05T21:40:41.6587710Z 
+2026-12-05T21:40:42.6908160Z [2026-12-05 21:40:42 +0000] Status=2, isTerminal=NO, Elapsed=00:58.
+2026-12-05T21:40:42.6918650Z 	Waiting on Data Migration
+2026-12-05T21:40:42.6920050Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:42.6921390Z 		Migration Elapsed:00:48 seconds
+2026-12-05T21:40:42.6923430Z 
+2026-12-05T21:40:43.6933950Z [2026-12-05 21:40:43 +0000] Status=2, isTerminal=NO, Elapsed=00:59.
+2026-12-05T21:40:43.6956530Z 	Waiting on Data Migration
+2026-12-05T21:40:43.7015560Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:43.7138680Z 		Migration Elapsed:00:49 seconds
+2026-12-05T21:40:43.7168260Z 
+2026-12-05T21:40:44.6903590Z [2026-12-05 21:40:44 +0000] Status=2, isTerminal=NO, Elapsed=01:00.
+2026-12-05T21:40:44.6941640Z 	Waiting on Data Migration
+2026-12-05T21:40:44.6946130Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-05T21:40:44.6948740Z 		Migration Elapsed:00:50 seconds
+2026-12-05T21:40:44.6950150Z 
+2026-12-05T21:40:48.6386060Z [2026-12-05 21:40:48 +0000] Status=2, isTerminal=NO, Elapsed=01:04.
+2026-12-05T21:40:48.6387250Z 	Waiting on Data Migration
+2026-12-05T21:40:48.7162560Z 		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+2026-12-05T21:40:48.7163420Z 		Migration Elapsed:00:51 seconds
+2026-12-05T21:40:48.7163720Z 
+2026-12-05T21:40:51.7624060Z [2026-12-05 21:40:51 +0000] Status=2, isTerminal=NO, Elapsed=01:07.
+2026-12-05T21:40:51.8432910Z 	Waiting on Data Migration
+2026-12-05T21:40:51.9235090Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-05T21:40:51.9258900Z 		Migration Elapsed:00:54 seconds
+2026-12-05T21:40:52.3514120Z 
+2026-12-05T21:40:54.0005200Z [2026-12-05 21:40:53 +0000] Status=2, isTerminal=NO, Elapsed=01:09.
+2026-12-05T21:40:54.0838050Z 	Waiting on Data Migration
+2026-12-05T21:40:54.0839050Z 		Reason:Running plugin com.apple.languageasset.migrator (LanguageAssetMigrator.migrator)
+2026-12-05T21:40:54.2579920Z 		Migration Elapsed:00:57 seconds
+2026-12-05T21:40:54.5007810Z 
+2026-12-05T21:40:55.4871820Z [2026-12-05 21:40:55 +0000] Status=4, isTerminal=NO, Elapsed=01:11.
+2026-12-05T21:40:55.5748910Z 	Waiting on System App
+2026-12-05T21:40:56.4135310Z 
+2026-12-05T21:40:57.0705990Z [2026-12-05 21:40:56 +0000] Status=4, isTerminal=NO, Elapsed=01:13.
+2026-12-05T21:40:57.1536460Z 	Waiting on System App
+2026-12-05T21:40:57.2367660Z 
+2026-12-05T21:40:57.3998870Z [2026-12-05 21:40:57 +0000] Status=4, isTerminal=NO, Elapsed=01:13.
+2026-12-05T21:40:57.4798940Z 	Waiting on System App
+2026-12-05T21:40:57.6425130Z 
+2026-12-05T21:40:58.8657280Z [2026-12-05 21:40:58 +0000] Status=4, isTerminal=NO, Elapsed=01:14.
+2026-12-05T21:40:58.9479540Z 	Waiting on System App
+2026-12-05T21:40:59.0268350Z 
+2026-12-05T21:40:59.8535530Z [2026-12-05 21:40:59 +0000] Status=4, isTerminal=NO, Elapsed=01:15.
+2026-12-05T21:40:59.8537750Z 	Waiting on System App
+2026-12-05T21:40:59.8538470Z 
+2026-12-05T21:41:00.8766370Z [2026-12-05 21:41:00 +0000] Status=4, isTerminal=NO, Elapsed=01:17.
+2026-12-05T21:41:00.9558470Z 	Waiting on System App
+2026-12-05T21:41:01.0375670Z 
+2026-12-05T21:41:01.3636440Z [2026-12-05 21:41:01 +0000] Status=4, isTerminal=NO, Elapsed=01:17.
+2026-12-05T21:41:01.3648310Z 	Waiting on System App
+2026-12-05T21:41:01.4437610Z 
+2026-12-05T21:41:02.4252120Z [2026-12-05 21:41:02 +0000] Status=4, isTerminal=NO, Elapsed=01:18.
+2026-12-05T21:41:02.5090700Z 	Waiting on System App
+2026-12-05T21:41:02.5888480Z 
+2026-12-05T21:41:03.4197260Z [2026-12-05 21:41:03 +0000] Status=4, isTerminal=NO, Elapsed=01:19.
+2026-12-05T21:41:04.0113740Z 	Waiting on System App
+2026-12-05T21:41:04.3439140Z 
+2026-12-05T21:41:04.7886440Z [2026-12-05 21:41:04 +0000] Status=4, isTerminal=NO, Elapsed=01:20.
+2026-12-05T21:41:04.7895180Z 	Waiting on System App
+2026-12-05T21:41:04.9982600Z 
+2026-12-05T21:41:13.8563800Z [2026-12-05 21:41:13 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:29.
+2026-12-05T21:41:14.1119630Z 	Finished
+2026-12-05T21:41:14.2740360Z 
+2026-12-05T21:41:16.4555360Z + xcrun simctl install 2291018F-2A69-450B-A0F9-63E10F0F76F2 HarnessFedEx.app
+2026-12-05T21:42:43.8533230Z + xcrun simctl install 2291018F-2A69-450B-A0F9-63E10F0F76F2 HarnessCtl.app
+2026-12-05T21:43:17.5026240Z + xcrun simctl listapps 2291018F-2A69-450B-A0F9-63E10F0F76F2
+2026-12-05T21:43:17.5258770Z + grep -E 'CFBundleIdentifier|fedex|test.harness'
+2026-12-05T21:43:17.5388090Z + head -20
+2026-12-05T21:43:21.9800250Z + run_case com.fedex.mobile.home 3 fedex_p3
+2026-12-05T21:43:21.9820000Z         CFBundleIdentifier = "com.apple.Bridge";
+2026-12-05T21:43:21.9842340Z         CFBundleIdentifier = "com.apple.DocumentsApp";
+2026-12-05T21:43:22.0055070Z + APPID=com.fedex.mobile.home
+2026-12-05T21:43:22.0056140Z         CFBundleIdentifier = "com.apple.Fitness";
+2026-12-05T21:43:22.0179610Z         CFBundleIdentifier = "com.apple.Health";
+2026-12-05T21:43:22.0181120Z + PHASE=3
+2026-12-05T21:43:22.0282020Z         CFBundleIdentifier = "com.apple.Maps";
+2026-12-05T21:43:22.0282760Z + TAG=fedex_p3
+2026-12-05T21:43:22.0382730Z         CFBundleIdentifier = "com.apple.MobileAddressBook";
+2026-12-05T21:43:22.0383530Z + echo '===== case fedex_p3 app=com.fedex.mobile.home phase=3 ====='
+2026-12-05T21:43:22.0485380Z         CFBundleIdentifier = "com.apple.MobileSMS";
+2026-12-05T21:43:22.0487680Z + SIMCTL_CHILD_NSUnbufferedIO=YES
+2026-12-05T21:43:22.0599590Z         CFBundleIdentifier = "com.apple.Passbook";
+2026-12-05T21:43:22.0601180Z + SIMCTL_CHILD_HARNESS_PHASE=3
+2026-12-05T21:43:22.0702150Z         CFBundleIdentifier = "com.apple.Passwords";
+2026-12-05T21:43:22.0708910Z + SIMCTL_CHILD_HARNESS_BASE_URL=https://api.fedex.com
+2026-12-05T21:43:22.0829900Z         CFBundleIdentifier = "com.apple.Posters.KaleidoscopePosterApp";
+2026-12-05T21:43:22.0832650Z + xcrun simctl launch --terminate-running-process 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.fedex.mobile.home
+2026-12-05T21:43:22.0931490Z         CFBundleIdentifier = "com.apple.Posters.UnityPosterApp";
+2026-12-05T21:43:22.1249180Z         CFBundleIdentifier = "com.apple.Preferences";
+2026-12-05T21:43:22.1351570Z         CFBundleIdentifier = "com.apple.Preview";
+2026-12-05T21:43:22.1454400Z         CFBundleIdentifier = "com.apple.PreviewShell";
+2026-12-05T21:43:22.1569580Z         CFBundleIdentifier = "com.apple.PridePoster";
+2026-12-05T21:43:22.1676460Z         CFBundleIdentifier = "com.apple.mobilecal";
+2026-12-05T21:43:22.1783470Z         CFBundleIdentifier = "com.apple.mobilesafari";
+2026-12-05T21:43:22.1905090Z         CFBundleIdentifier = "com.apple.mobileslideshow";
+2026-12-05T21:43:22.2041310Z         CFBundleIdentifier = "com.apple.news";
+2026-12-05T21:43:22.2148500Z         CFBundleIdentifier = "com.apple.reminders";
+2026-12-05T21:43:22.2251310Z ===== case fedex_p3 app=com.fedex.mobile.home phase=3 =====
+2026-12-05T21:43:25.5705440Z + sleep 32
+2026-12-05T21:43:25.5717410Z com.fedex.mobile.home: 8258
+2026-12-05T21:43:57.7557120Z + xcrun simctl terminate 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.fedex.mobile.home
+2026-12-05T21:44:01.9288370Z An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+2026-12-05T21:44:01.9401890Z Simulator device failed to terminate com.fedex.mobile.home.
+2026-12-05T21:44:02.0388770Z found nothing to terminate
+2026-12-05T21:44:02.0390100Z Underlying error (domain=NSPOSIXErrorDomain, code=3):
+2026-12-05T21:44:02.0499820Z 	The request to terminate "com.fedex.mobile.home" failed. found nothing to terminate
+2026-12-05T21:44:02.0611440Z 	found nothing to terminate
+2026-12-05T21:44:02.0612620Z + true
+2026-12-05T21:44:02.0714240Z ++ xcrun simctl get_app_container 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.fedex.mobile.home data
+2026-12-05T21:44:04.7862270Z + DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/147EF01F-A031-4A5C-BAD9-E73F2F8D89EB
+2026-12-05T21:44:04.7970740Z + echo DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/147EF01F-A031-4A5C-BAD9-E73F2F8D89EB
+2026-12-05T21:44:04.8108430Z + tee -a containers.txt
+2026-12-05T21:44:04.8109180Z DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/147EF01F-A031-4A5C-BAD9-E73F2F8D89EB
+2026-12-05T21:44:04.8213170Z + '[' -n /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/147EF01F-A031-4A5C-BAD9-E73F2F8D89EB ']'
+2026-12-05T21:44:04.8214320Z + rm -rf docs_fedex_p3
+2026-12-05T21:44:04.8437220Z + mkdir -p docs_fedex_p3
+2026-12-05T21:44:04.8546680Z + cp -R /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/147EF01F-A031-4A5C-BAD9-E73F2F8D89EB/Documents/. docs_fedex_p3/
+2026-12-05T21:44:04.8649580Z + echo '----- fedex_p3 harness.log (tail) -----'
+2026-12-05T21:44:04.8651170Z ----- fedex_p3 harness.log (tail) -----
+2026-12-05T21:44:04.8755400Z + tail -n 400 /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/147EF01F-A031-4A5C-BAD9-E73F2F8D89EB/Documents/harness.log
+2026-12-05T21:44:04.8760970Z === harness start pid=8258
+2026-12-05T21:44:04.8867120Z + echo '----- fedex_p3 files -----'
+2026-12-05T21:44:04.8868020Z machine=arm64 release=24.6.0
+2026-12-05T21:44:04.8971940Z + ls -la /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/147EF01F-A031-4A5C-BAD9-E73F2F8D89EB/Documents
+2026-12-05T21:44:04.8976570Z baseURL=https://api.fedex.com phase=3
+2026-12-05T21:44:04.9079850Z + echo
+2026-12-05T21:44:04.9080880Z HEARTBEAT 0 phase start
+2026-12-05T21:44:04.9262040Z + run_case com.test.harness 3 ctl_p3a
+2026-12-05T21:44:04.9262470Z dlopen handle=0x1561a0 err=(null)
+2026-12-05T21:44:04.9412470Z + APPID=com.test.harness
+2026-12-05T21:44:04.9414290Z classes mon=0x102c8e960 ssd=0x102c8eac8 rsa=0x102c8ee38 mgr=0x102c8e7a8 snap=0x102c8ed98 web=0x102c8efc8 bmp=0x102c8e528 cpr=0x102c8e488 api=0x102c8e398
+2026-12-05T21:44:04.9518860Z + PHASE=3
+2026-12-05T21:44:04.9519720Z swz +addPublicKey:error: ok
+2026-12-05T21:44:04.9622880Z + TAG=ctl_p3a
+2026-12-05T21:44:04.9624420Z swz +encryptData:withKeyRef:isSign:error: ok
+2026-12-05T21:44:04.9727730Z + echo '===== case ctl_p3a app=com.test.harness phase=3 ====='
+2026-12-05T21:44:04.9728310Z swz -initializeKeys ok
+2026-12-05T21:44:04.9832530Z + SIMCTL_CHILD_NSUnbufferedIO=YES
+2026-12-05T21:44:04.9836070Z swz -build:error: ok
+2026-12-05T21:44:04.9943700Z + SIMCTL_CHILD_HARNESS_PHASE=3
+2026-12-05T21:44:04.9945000Z swz +getSensorData ok
+2026-12-05T21:44:05.0047030Z + SIMCTL_CHILD_HARNESS_BASE_URL=https://api.fedex.com
+2026-12-05T21:44:05.0048630Z swz -collectSensorData ok
+2026-12-05T21:44:05.0056880Z + xcrun simctl launch --terminate-running-process 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.test.harness
+2026-12-05T21:44:05.0057580Z swz -buildSensorData ok
+2026-12-05T21:44:05.0160130Z swz -userContentController:didReceiveScriptMessage: ok
+2026-12-05T21:44:05.0288060Z swz -userContentController:didReceiveScriptMessage: ok
+2026-12-05T21:44:05.0389870Z swz -setSignal: ok
+2026-12-05T21:44:05.0494240Z swz -setSignal: ok
+2026-12-05T21:44:05.0601050Z swz -setBmpSignal: ok
+2026-12-05T21:44:05.0709910Z swz -set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload: ok
+2026-12-05T21:44:05.0814020Z swz -set:andBmpServerSignal: ok
+2026-12-05T21:44:05.0981400Z swz -configure:withBmpSignal:withCprJsUrl:withCprToken: ok
+2026-12-05T21:44:05.1089870Z swz -initializeDSCManagerWithApp:bmpServerSideSignal: ok
+2026-12-05T21:44:05.1191850Z swz -configureDscWithUrl:withBmpServerSideSignal: ok
+2026-12-05T21:44:05.1294370Z swz -buildCprSignalDataWithCachedSignal: ok
+2026-12-05T21:44:05.1415470Z swz -getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion: ok
+2026-12-05T21:44:05.1522290Z swz -getParamsWithBaseUrl:type:withCompletion: ok
+2026-12-05T21:44:05.1523130Z HEARTBEAT 1 A:getVersion
+2026-12-05T21:44:05.1748090Z getVersion NSString len=5 value=4.2.0
+2026-12-05T21:44:05.1850530Z HEARTBEAT 2 B:initializeKeys
+2026-12-05T21:44:05.1952580Z secureSensorData class=CYFSecureSensorData desc=<CYFSecureSensorData: 0x600002112710>
+2026-12-05T21:44:05.2054120Z HOOK -[CYFSecureSensorData initializeKeys] enter
+2026-12-05T21:44:05.2163220Z HOOK +[CYFRSACrypt addPublicKey:error:] argclass=__NSCFConstantString
+2026-12-05T21:44:05.2279550Z key: der=162 pkcs1=140
+2026-12-05T21:44:05.2382110Z key: SecKeyCreateWithData OK key=0x600000c38250 block=128
+2026-12-05T21:44:05.2485610Z HOOK addPublicKey -> our SecKey 0x600000c38250 (keychain bypass)
+2026-12-05T21:44:05.2783440Z HOOK +[CYFRSACrypt encryptData:withKeyRef:isSign:0,error:] dataLen=16 key=0x600000c38250
+2026-12-05T21:44:05.2885910Z encryptData result NSData len=128
+2026-12-05T21:44:05.3016700Z encryptData err = nil
+2026-12-05T21:44:05.3117280Z HOOK encryptData resultLen=128
+2026-12-05T21:44:05.3220060Z HOOK +[CYFRSACrypt addPublicKey:error:] argclass=__NSCFConstantString
+2026-12-05T21:44:05.3339880Z key: der=162 pkcs1=140
+2026-12-05T21:44:05.3447070Z key: SecKeyCreateWithData OK key=0x600000c38340 block=128
+2026-12-05T21:44:05.3552500Z HOOK addPublicKey -> our SecKey 0x600000c38340 (keychain bypass)
+2026-12-05T21:44:05.3656980Z HOOK +[CYFRSACrypt encryptData:withKeyRef:isSign:0,error:] dataLen=32 key=0x600000c38340
+2026-12-05T21:44:05.3758220Z encryptData result NSData len=128
+2026-12-05T21:44:05.3859810Z encryptData err = nil
+2026-12-05T21:44:05.3962160Z HOOK encryptData resultLen=128
+2026-12-05T21:44:05.4062690Z HOOK initializeKeys exit
+2026-12-05T21:44:05.4282270Z initializeKeys returned
+2026-12-05T21:44:05.4394260Z MEMHIT[rsa-b64] 0x1006edd7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+2026-12-05T21:44:05.4492980Z -----END PUBLIC KEY-----
+2026-12-05T21:44:05.4595180Z 
+2026-12-05T21:44:05.4696400Z MEMHIT[rsa-b64] 0x1006eea0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:44:05.4803140Z HOOK -[CYFSecureSensorData initializeKeys] enter
+2026-12-05T21:44:05.4907240Z HOOK initializeKeys exit
+2026-12-05T21:44:05.5015140Z MEMHIT[rsa-b64] 0x100d05361 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8N      A8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxv      JipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyiju      t8Hm01jh5KWbPbdOcwIDAQAB-----END PUBLIC KEY-----
+2026-12-05T21:44:05.5130910Z MEMHIT[rsa-b64] 0x100d07001 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8N      A8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxv      JipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyiju      t8Hm01jh5KWbPbdOcwIDAQAB
+2026-12-05T21:44:05.5239890Z HOOK +[CYFRSACrypt addPublicKey:error:] argclass=__NSCFString
+2026-12-05T21:44:05.5352720Z key: der=162 pkcs1=140
+2026-12-05T21:44:05.5456770Z key: SecKeyCreateWithData OK key=0x600000c20190 block=128
+2026-12-05T21:44:05.5561570Z HOOK addPublicKey -> our SecKey 0x600000c20190 (keychain bypass)
+2026-12-05T21:44:05.5663490Z HOOK +[CYFRSACrypt encryptData:withKeyRef:isSign:0,error:] dataLen=16 key=0x600000c20190
+2026-12-05T21:44:05.6006950Z encryptData result NSData len=128
+2026-12-05T21:44:05.6110580Z encryptData err = nil
+2026-12-05T21:44:05.6220410Z HOOK encryptData resultLen=128
+2026-12-05T21:44:05.6323930Z direct encryptData:publicKey: NSData len=128
+2026-12-05T21:44:05.6433770Z direct encrypt err = nil
+2026-12-05T21:44:05.6545430Z HEARTBEAT 3 C:configure
+2026-12-05T21:44:05.6649440Z configureSDK:https://api.fedex.com returned
+2026-12-05T21:44:05.6751970Z HEARTBEAT 4 D:pump
+2026-12-05T21:44:05.6855830Z API getParamsWithBaseUrl:type=3
+2026-12-05T21:44:05.6958560Z   baseUrl NSString len=21 value=https://api.fedex.com
+2026-12-05T21:44:05.7062220Z MGR initializeDSCManagerWithApp:bmpServerSideSignal:
+2026-12-05T21:44:05.7167990Z   app NSString len=1 value=0
+2026-12-05T21:44:05.7277900Z   bmpServerSideSignal NSString len=362 value=AAQAAAAG%2f%2f%2f%2f%2f1of++jAu7B5qgVe+Z62DDRxj7a02jE9h0SUNr3yaa6UboLu8NdtcRAvIN7Te9xeDuRPMsgztYOKXJ03jtYDRj7miJShZG69mRYOHsztlV%2ffoMtHByxl3wjxDPFkoDLYlrtXroK6%2fPASc+ej+gyeUr1yRGJmvTQgkGV2jjNNaBx9iBbuqBnmgozYMqZBhNDgA23hikPErgihSrP1IBAPBbPtM6BNcndByfhXOk+dw4B30QpjYFgWZgotYPv48AQ0VvqHG1eIsuUT6Y5uU5Hzq5uIMDeyBfMmQIJDr3s%2fvmeLbh%2fojYuGNhr+bEHRgNa8nzyKXw%3d%3d
+2026-12-05T21:44:05.7404420Z MGR configureDscWithUrl:withBmpServerSideSignal:
+2026-12-05T21:44:05.7520700Z   url NSString len=21 value=https://api.fedex.com
+2026-12-05T21:44:05.7908240Z   bmpServerSideSignal NSString len=362 value=AAQAAAAG%2f%2f%2f%2f%2f1of++jAu7B5qgVe+Z62DDRxj7a02jE9h0SUNr3yaa6UboLu8NdtcRAvIN7Te9xeDuRPMsgztYOKXJ03jtYDRj7miJShZG69mRYOHsztlV%2ffoMtHByxl3wjxDPFkoDLYlrtXroK6%2fPASc+ej+gyeUr1yRGJmvTQgkGV2jjNNaBx9iBbuqBnmgozYMqZBhNDgA23hikPErgihSrP1IBAPBbPtM6BNcndByfhXOk+dw4B30QpjYFgWZgotYPv48AQ0VvqHG1eIsuUT6Y5uU5Hzq5uIMDeyBfMmQIJDr3s%2fvmeLbh%2fojYuGNhr+bEHRgNa8nzyKXw%3d%3d
+2026-12-05T21:44:05.8341910Z API getInfoWithBaseUrl:
+2026-12-05T21:44:05.8543300Z   baseUrl NSString len=21 value=https://api.fedex.com
+2026-12-05T21:44:06.4865020Z   jsVersion = nil
+2026-12-05T21:44:06.7979600Z   twvMode=0 completion=0x16fae6520
+2026-12-05T21:44:06.7991480Z + sleep 32
+2026-12-05T21:44:06.8203050Z HEARTBEAT 5 A:getVersion
+2026-12-05T21:44:06.8348220Z getVersion NSString len=5 value=4.2.0
+2026-12-05T21:44:06.8468940Z HEARTBEAT 6 D:getSensorData
+2026-12-05T21:44:06.8571200Z HOOK +[CYFMonitor getSensorData]
+2026-12-05T21:44:06.8674770Z HOOK -[CYFManager collectSensorData]
+2026-12-05T21:44:06.8795690Z HOOK -[CYFManager buildSensorData]
+2026-12-05T21:44:06.8899480Z MGR buildCprSignalDataWithCachedSignal:0
+2026-12-05T21:44:06.9026740Z HOOK -[CYFSecureSensorData build:error:] enter
+2026-12-05T21:44:06.9158890Z build arg NSString len=723 value=4.2.0-1,2,-94,-100,-1,94,3447102388,898253503318-1,2,-94,-101,do_dis,dm_dis,t_en-1,2,-94,-102,-1,2,-94,-103,-1,2,-94,-104,-2,3,-50,-201,VirtualMac2,1-1,2,-94,-108,-1,2,-94,-109,-1,2,-94,-111,-1,2,-94,-112,20,6619,59,9999,999099,9999,164700,1647,20963-1,2,-94,-115,0,0,0,0,0,10042,0,0,0,0,1375,2116,-1,918199394824361410,1796507006636,13,1,0,0-1,2,-94,-117,-1,2,-94,-120,-1,2,-94,-141,-1,2,-94,-142,-1,2,-94,-143,-1,2,-94,-150,0,0-1,2,-94,-162,-1,2,-94,-163,-1,-1,7.33.1,1,1796507006637,1796507006637-1,2,-94,-165,iOS,en-US,0,iPhone,192.168.64.10-1,2,-94,-167,-1-1,2,-94,-240,0-1,2,-94,-170,3407,1895,2994,893-1,2,-94,-171,https://api.fedex.com-1,2,-94,-172,2744,2040,5589,6309-1,2,-94,-173,-1,2,-94,-174,4354,7826,1426,6072
+2026-12-05T21:44:06.9466930Z sample saved build_001.txt len=723
+2026-12-05T21:44:06.9580140Z build result NSString len=1404 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$GtS17mHv9JH3l3tEtgzxRLnAHWjDdFN4QpNbH3nR26xwhWorEF/8pHLjIxMWR5jUWeEPBeQhFAx5aHBjmB3o9sP3LGuhvZO9rA33PSUdQ2HBOg2DwNC4J6/bunTKRdbM5/70z6DmiX2e4W/D7+Y3/6luXvEACChB/brm7XjdrGuABMA5vgRmZRv6+fVJLYmRwXDobLvy3j+AO7oGFSp8fSaUT43EIPedcOb2FONxHWBzNvMW7lwGGzyt32iNXp4Gc8wfwI9lUjx9QqXzrxHMYwj3HbjmibUQQk3SRfrO4i9s9JLrH/Fvuz0uE5L8cQlt6QTEnKzX772F9DfrdGJZwjOAt+6d48td0pkKmOVCs/jFhwnlg5aNxK1e8gJiA5QZfNZIYwAZ5uFDJMZmirqYoMssNoEesofMcLqbnXN5gqcDxUlcVmT4TlYaRF/0TY3MAv8JNJAXlXbD5yuPW9sCLURKRDNtwAMSpy9XzHbozimiH25JnZyujeItEmaDGX4skPuRDmJcUvkiQj4NEJ2GbKJZV9LtQDx7aRgxolV8kFKoo2oUu9Nfgx0gLD0W7vqCva7k3LsdVKGcp/S5sbGJU4IcVtOrxPHycQNM7mR9ADOAhD/Cfcrm7MsSH6ifSnP7HvKEPx6tKvggIcvcD6mHh2ZuUJUCuYkQtZnM8GvYWMinfw/kAfqQ6/y8NiQDbFNmr51LDznBpAzdyV414pDAhnJQygfoA1ul/jdjN+3ixN9nEc9wPeJNtz7sbRWYBPnuTvFgOmTi94wLG3/yDwhFbsu/vtpDkoK4lpBBzB2WPksaBx9sAz2At6nL9o9rrls2wa4nhzk/IKxShhWBlUfh8pw2x4XbRRdxCOXDydG4rz5vL5rMktnPFw22D7o++4npWSgYEqlHjEW38wvV0jQgYf+tnHjNBrso6f/y/smgNL0cKkMM1E9D28+0Ys7AfowYjSaccGIdfTR0wqBsNIsX+6QTsy+O69bqUOaouOVo+9DD7CCyOpPnVDiDt/zMCB2GQAx3DfCNv5OPZ1mY5L/OUA==$6,4,4
+2026-12-05T21:44:06.9708350Z sample saved encrypted_001.txt len=1404
+2026-12-05T21:44:06.9951570Z buildSensorData result NSString len=1460 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$GtS17mHv9JH3l3tEtgzxRLnAHWjDdFN4QpNbH3nR26xwhWorEF/8pHLjIxMWR5jUWeEPBeQhFAx5aHBjmB3o9sP3LGuhvZO9rA33PSUdQ2HBOg2DwNC4J6/bunTKRdbM5/70z6DmiX2e4W/D7+Y3/6luXvEACChB/brm7XjdrGuABMA5vgRmZRv6+fVJLYmRwXDobLvy3j+AO7oGFSp8fSaUT43EIPedcOb2FONxHWBzNvMW7lwGGzyt32iNXp4Gc8wfwI9lUjx9QqXzrxHMYwj3HbjmibUQQk3SRfrO4i9s9JLrH/Fvuz0uE5L8cQlt6QTEnKzX772F9DfrdGJZwjOAt+6d48td0pkKmOVCs/jFhwnlg5aNxK1e8gJiA5QZfNZIYwAZ5uFDJMZmirqYoMssNoEesofMcLqbnXN5gqcDxUlcVmT4TlYaRF/0TY3MAv8JNJAXlXbD5yuPW9sCLURKRDNtwAMSpy9XzHbozimiH25JnZyujeItEmaDGX4skPuRDmJcUvkiQj4NEJ2GbKJZV9LtQDx7aRgxolV8kFKoo2oUu9Nfgx0gLD0W7vqCva7k3LsdVKGcp/S5sbGJU4IcVtOrxPHycQNM7mR9ADOAhD/Cfcrm7MsSH6ifSnP7HvKEPx6tKvggIcvcD6mHh2ZuUJUCuYkQtZnM8GvYWMinfw/kAfqQ6/y8NiQDbFNmr51LDznBpAzdyV414pDAhnJQygfoA1ul/jdjN+3ixN9nEc9wPeJNtz7sbRWYBPnuTvFgOmTi94wLG3/yDwhFbsu/vtpDkoK4lpBBzB2WPksaBx9sAz2At6nL9o9rrls2wa4nhzk/IKxShhWBlUfh8pw2x4XbRRdxCOXDydG4rz5vL5rMktnPFw22D7o++4npWSgYEqlHjEW38wvV0jQgYf+tnHjNBrso6f/y/smgNL0cKkMM1E9D28+0Ys7AfowYjSaccGIdfTR0wqBsNIsX+6QTsy+O69bqUOaouOVo+9DD7CCyOpPnVDiDt/zMCB2GQAx3DfCNv5OPZ1mY5L/OUA==$6,4,4$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.0012190Z collectSensorData result NSString len=1460 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$GtS17mHv9JH3l3tEtgzxRLnAHWjDdFN4QpNbH3nR26xwhWorEF/8pHLjIxMWR5jUWeEPBeQhFAx5aHBjmB3o9sP3LGuhvZO9rA33PSUdQ2HBOg2DwNC4J6/bunTKRdbM5/70z6DmiX2e4W/D7+Y3/6luXvEACChB/brm7XjdrGuABMA5vgRmZRv6+fVJLYmRwXDobLvy3j+AO7oGFSp8fSaUT43EIPedcOb2FONxHWBzNvMW7lwGGzyt32iNXp4Gc8wfwI9lUjx9QqXzrxHMYwj3HbjmibUQQk3SRfrO4i9s9JLrH/Fvuz0uE5L8cQlt6QTEnKzX772F9DfrdGJZwjOAt+6d48td0pkKmOVCs/jFhwnlg5aNxK1e8gJiA5QZfNZIYwAZ5uFDJMZmirqYoMssNoEesofMcLqbnXN5gqcDxUlcVmT4TlYaRF/0TY3MAv8JNJAXlXbD5yuPW9sCLURKRDNtwAMSpy9XzHbozimiH25JnZyujeItEmaDGX4skPuRDmJcUvkiQj4NEJ2GbKJZV9LtQDx7aRgxolV8kFKoo2oUu9Nfgx0gLD0W7vqCva7k3LsdVKGcp/S5sbGJU4IcVtOrxPHycQNM7mR9ADOAhD/Cfcrm7MsSH6ifSnP7HvKEPx6tKvggIcvcD6mHh2ZuUJUCuYkQtZnM8GvYWMinfw/kAfqQ6/y8NiQDbFNmr51LDznBpAzdyV414pDAhnJQygfoA1ul/jdjN+3ixN9nEc9wPeJNtz7sbRWYBPnuTvFgOmTi94wLG3/yDwhFbsu/vtpDkoK4lpBBzB2WPksaBx9sAz2At6nL9o9rrls2wa4nhzk/IKxShhWBlUfh8pw2x4XbRRdxCOXDydG4rz5vL5rMktnPFw22D7o++4npWSgYEqlHjEW38wvV0jQgYf+tnHjNBrso6f/y/smgNL0cKkMM1E9D28+0Ys7AfowYjSaccGIdfTR0wqBsNIsX+6QTsy+O69bqUOaouOVo+9DD7CCyOpPnVDiDt/zMCB2GQAx3DfCNv5OPZ1mY5L/OUA==$6,4,4$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.0033080Z getSensorData result NSString len=1460 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$GtS17mHv9JH3l3tEtgzxRLnAHWjDdFN4QpNbH3nR26xwhWorEF/8pHLjIxMWR5jUWeEPBeQhFAx5aHBjmB3o9sP3LGuhvZO9rA33PSUdQ2HBOg2DwNC4J6/bunTKRdbM5/70z6DmiX2e4W/D7+Y3/6luXvEACChB/brm7XjdrGuABMA5vgRmZRv6+fVJLYmRwXDobLvy3j+AO7oGFSp8fSaUT43EIPedcOb2FONxHWBzNvMW7lwGGzyt32iNXp4Gc8wfwI9lUjx9QqXzrxHMYwj3HbjmibUQQk3SRfrO4i9s9JLrH/Fvuz0uE5L8cQlt6QTEnKzX772F9DfrdGJZwjOAt+6d48td0pkKmOVCs/jFhwnlg5aNxK1e8gJiA5QZfNZIYwAZ5uFDJMZmirqYoMssNoEesofMcLqbnXN5gqcDxUlcVmT4TlYaRF/0TY3MAv8JNJAXlXbD5yuPW9sCLURKRDNtwAMSpy9XzHbozimiH25JnZyujeItEmaDGX4skPuRDmJcUvkiQj4NEJ2GbKJZV9LtQDx7aRgxolV8kFKoo2oUu9Nfgx0gLD0W7vqCva7k3LsdVKGcp/S5sbGJU4IcVtOrxPHycQNM7mR9ADOAhD/Cfcrm7MsSH6ifSnP7HvKEPx6tKvggIcvcD6mHh2ZuUJUCuYkQtZnM8GvYWMinfw/kAfqQ6/y8NiQDbFNmr51LDznBpAzdyV414pDAhnJQygfoA1ul/jdjN+3ixN9nEc9wPeJNtz7sbRWYBPnuTvFgOmTi94wLG3/yDwhFbsu/vtpDkoK4lpBBzB2WPksaBx9sAz2At6nL9o9rrls2wa4nhzk/IKxShhWBlUfh8pw2x4XbRRdxCOXDydG4rz5vL5rMktnPFw22D7o++4npWSgYEqlHjEW38wvV0jQgYf+tnHjNBrso6f/y/smgNL0cKkMM1E9D28+0Ys7AfowYjSaccGIdfTR0wqBsNIsX+6QTsy+O69bqUOaouOVo+9DD7CCyOpPnVDiDt/zMCB2GQAx3DfCNv5OPZ1mY5L/OUA==$6,4,4$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.0145550Z sample saved sensor_001.txt len=1460
+2026-12-05T21:44:07.0256010Z getSensorData NSString len=1460 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$GtS17mHv9JH3l3tEtgzxRLnAHWjDdFN4QpNbH3nR26xwhWorEF/8pHLjIxMWR5jUWeEPBeQhFAx5aHBjmB3o9sP3LGuhvZO9rA33PSUdQ2HBOg2DwNC4J6/bunTKRdbM5/70z6DmiX2e4W/D7+Y3/6luXvEACChB/brm7XjdrGuABMA5vgRmZRv6+fVJLYmRwXDobLvy3j+AO7oGFSp8fSaUT43EIPedcOb2FONxHWBzNvMW7lwGGzyt32iNXp4Gc8wfwI9lUjx9QqXzrxHMYwj3HbjmibUQQk3SRfrO4i9s9JLrH/Fvuz0uE5L8cQlt6QTEnKzX772F9DfrdGJZwjOAt+6d48td0pkKmOVCs/jFhwnlg5aNxK1e8gJiA5QZfNZIYwAZ5uFDJMZmirqYoMssNoEesofMcLqbnXN5gqcDxUlcVmT4TlYaRF/0TY3MAv8JNJAXlXbD5yuPW9sCLURKRDNtwAMSpy9XzHbozimiH25JnZyujeItEmaDGX4skPuRDmJcUvkiQj4NEJ2GbKJZV9LtQDx7aRgxolV8kFKoo2oUu9Nfgx0gLD0W7vqCva7k3LsdVKGcp/S5sbGJU4IcVtOrxPHycQNM7mR9ADOAhD/Cfcrm7MsSH6ifSnP7HvKEPx6tKvggIcvcD6mHh2ZuUJUCuYkQtZnM8GvYWMinfw/kAfqQ6/y8NiQDbFNmr51LDznBpAzdyV414pDAhnJQygfoA1ul/jdjN+3ixN9nEc9wPeJNtz7sbRWYBPnuTvFgOmTi94wLG3/yDwhFbsu/vtpDkoK4lpBBzB2WPksaBx9sAz2At6nL9o9rrls2wa4nhzk/IKxShhWBlUfh8pw2x4XbRRdxCOXDydG4rz5vL5rMktnPFw22D7o++4npWSgYEqlHjEW38wvV0jQgYf+tnHjNBrso6f/y/smgNL0cKkMM1E9D28+0Ys7AfowYjSaccGIdfTR0wqBsNIsX+6QTsy+O69bqUOaouOVo+9DD7CCyOpPnVDiDt/zMCB2GQAx3DfCNv5OPZ1mY5L/OUA==$6,4,4$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.0403720Z HEARTBEAT 7 D:manager
+2026-12-05T21:44:07.0510670Z manager class=CYFManager desc=<CYFManager: 0x600003b002a0>
+2026-12-05T21:44:07.0613070Z HOOK -[CYFManager collectSensorData]
+2026-12-05T21:44:07.0717430Z HOOK -[CYFManager buildSensorData]
+2026-12-05T21:44:07.0821500Z MGR buildCprSignalDataWithCachedSignal:0
+2026-12-05T21:44:07.0963920Z HOOK -[CYFSecureSensorData build:error:] enter
+2026-12-05T21:44:07.1141540Z build arg NSString len=896 value=4.2.0-1,2,-94,-100,-1,uaend,-1,874,402,-1,-1,1,en,26.2,-1,iPhone,-1,arm64,-1,com.fedex.mobile.home,-1,-1,42832BB4-4EE9-46EA-9CA5-CFA5A781C395,0,-1,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,10417,383307600,898253503318-1,2,-94,-101,do_dis,dm_dis,t_en-1,2,-94,-102,-1,2,-94,-103,-1,2,-94,-104,-2,3,-50,-201,VirtualMac2,1-1,2,-94,-108,-1,2,-94,-109,-1,2,-94,-111,-1,2,-94,-112,20,6619,59,9999,999099,9999,164700,1647,20963-1,2,-94,-115,0,0,0,0,0,10058,0,0,0,0,1375,634,-1,913695657755940338,1796507006636,13,1,0,0-1,2,-94,-117,-1,2,-94,-120,-1,2,-94,-141,-1,2,-94,-142,-1,2,-94,-143,-1,2,-94,-150,0,0-1,2,-94,-162,-1,2,-94,-163,-1,-1,7.33.1,1,1796507006637,1796507006637-1,2,-94,-165,iOS,en-US,0,iPhone,192.168.64.10-1,2,-94,-167,-1-1,2,-94,-240,0-1,2,-94,-170,1937,6913,3645,1574-1,2,-94,-171,https://api.fedex.com-1,2,-94,-172,4935,2279,1795,5829-1,2,-94,-173,-1,2,-94,-174,1890,1194,2684,3043
+2026-12-05T21:44:07.1171110Z sample saved build_002.txt len=896
+2026-12-05T21:44:07.1447160Z build result NSString len=1636 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$Jicr4yagInzkNkL9RYhKriq2E5h6hiYxJc4zP17I1gocdrjilxdildBWaqbjT1NG9wIc+HEpzTN4IXr6zluab4Y9GUr+1IX6Eke6z3HJRMjx5Jafl7wjh+9+KtPJIHUkiaNTVP1wWgz4zThTui1CnN7ZkNBlMUl8wuD4EYoD+0PcoR9HAIcasc0ViQkzDx3Pyest+pYAiPRz1ptwkwj7+2LcMujBK/YmawOpyh8eeb3Iqgf9Zws6fN0XRuUxFvZEVlsTmd/VZgrTjPuXl/zOB4qClAvU2OTEtwjMJ553Lf+FztiYgKzGDb8C9/hr9bavlhVbknp18RfjX/Q4sefrxGBQ3hhFK7aDvegy64XGgYlgrXM/zCRt27/kBjCwNETbN+CL1/3Nq1uvjxeMHvju6meVMrQEjIIZy6OLEf3Z/HhQVrBoiE2iIB3D6Qqmk5Q9/BGm4cztCHf5pBGdHXLev4P/MlIMXyO3xBpZREkjHbP6dVqQMlj9MuHlOyDksyqwI4f5czxLqjNiJBtTQogC8GY+osrs0KAAReifnuCMlJkFPGI6VG58bTXB1vljrZtJ6HiYSg12SA7MPjxOzt1TDZE/S034dl7pmu5dKa+B4wF625gLZGb9ITimnQ2aqFn00yrOTy/AeMq1Woi7KPziMvftnUilfj5B3ZrZKozviyGvbMZkrtSUAdzvSL8YMkG9TLa1EDETJxDHYSzGMvQZNWEBNlNs/3ME8EkaR8OqMGqlxdNlBZDE2AUYMQToMGctJ0RBPLjK2uH0NpkezvzhowKslIBW1baaBqcDOSO4J379DA7tBEQ8Qz/2fWxUXvJnAxpEfsItFW2aAEU0gRwdXaL5vHKV6+lugOF1gEIYYO3ytjxW6CzXZACYqMJCWJk/qy1UxKx+nLdYjTXIslsrL/Ds08Zxo1+4ur3goVw2HM0eMbYBq2oTdLbL0DOQEkDK8ftq/MQ6tAlWzV8HZdRbHXp12Zmm9wAmtTgRMwwwu1dNBY/6Y2dMQORHOqEAx3AL+lXUG56b9OsmhVcVaglmR5o1PJVFX/ARpP8tr55au5rVfVBpIjJuO9yKd/lEd3BvnBWt0Yq7k5b31FNpPiQy/aoRaQzoMiinunvFZGR9l70CRv+DIZtc8veiJOhV8o3ZHlK3Hkvodig5RB3BRhBR3PQcvYkxkDT9Ob95OFIIl52LRwh6OFFB/RcbKu0ZditHPzWa8pjF0z2Ga2caA1bUc7EP9WsG75YDfGUckZBL7UTd/dCQQhohx+gs1NyYcLQk$6,5,4
+2026-12-05T21:44:07.1562770Z sample saved encrypted_002.txt len=1636
+2026-12-05T21:44:07.1672880Z buildSensorData result NSString len=1692 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$Jicr4yagInzkNkL9RYhKriq2E5h6hiYxJc4zP17I1gocdrjilxdildBWaqbjT1NG9wIc+HEpzTN4IXr6zluab4Y9GUr+1IX6Eke6z3HJRMjx5Jafl7wjh+9+KtPJIHUkiaNTVP1wWgz4zThTui1CnN7ZkNBlMUl8wuD4EYoD+0PcoR9HAIcasc0ViQkzDx3Pyest+pYAiPRz1ptwkwj7+2LcMujBK/YmawOpyh8eeb3Iqgf9Zws6fN0XRuUxFvZEVlsTmd/VZgrTjPuXl/zOB4qClAvU2OTEtwjMJ553Lf+FztiYgKzGDb8C9/hr9bavlhVbknp18RfjX/Q4sefrxGBQ3hhFK7aDvegy64XGgYlgrXM/zCRt27/kBjCwNETbN+CL1/3Nq1uvjxeMHvju6meVMrQEjIIZy6OLEf3Z/HhQVrBoiE2iIB3D6Qqmk5Q9/BGm4cztCHf5pBGdHXLev4P/MlIMXyO3xBpZREkjHbP6dVqQMlj9MuHlOyDksyqwI4f5czxLqjNiJBtTQogC8GY+osrs0KAAReifnuCMlJkFPGI6VG58bTXB1vljrZtJ6HiYSg12SA7MPjxOzt1TDZE/S034dl7pmu5dKa+B4wF625gLZGb9ITimnQ2aqFn00yrOTy/AeMq1Woi7KPziMvftnUilfj5B3ZrZKozviyGvbMZkrtSUAdzvSL8YMkG9TLa1EDETJxDHYSzGMvQZNWEBNlNs/3ME8EkaR8OqMGqlxdNlBZDE2AUYMQToMGctJ0RBPLjK2uH0NpkezvzhowKslIBW1baaBqcDOSO4J379DA7tBEQ8Qz/2fWxUXvJnAxpEfsItFW2aAEU0gRwdXaL5vHKV6+lugOF1gEIYYO3ytjxW6CzXZACYqMJCWJk/qy1UxKx+nLdYjTXIslsrL/Ds08Zxo1+4ur3goVw2HM0eMbYBq2oTdLbL0DOQEkDK8ftq/MQ6tAlWzV8HZdRbHXp12Zmm9wAmtTgRMwwwu1dNBY/6Y2dMQORHOqEAx3AL+lXUG56b9OsmhVcVaglmR5o1PJVFX/ARpP8tr55au5rVfVBpIjJuO9yKd/lEd3BvnBWt0Yq7k5b31FNpPiQy/aoRaQzoMiinunvFZGR9l70CRv+DIZtc8veiJOhV8o3ZHlK3Hkvodig5RB3BRhBR3PQcvYkxkDT9Ob95OFIIl52LRwh6OFFB/RcbKu0ZditHPzWa8pjF0z2Ga2caA1bUc7EP9WsG75YDfGUckZBL7UTd/dCQQhohx+gs1NyYcLQk$6,5,4$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.1811890Z collectSensorData result NSString len=1692 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$Jicr4yagInzkNkL9RYhKriq2E5h6hiYxJc4zP17I1gocdrjilxdildBWaqbjT1NG9wIc+HEpzTN4IXr6zluab4Y9GUr+1IX6Eke6z3HJRMjx5Jafl7wjh+9+KtPJIHUkiaNTVP1wWgz4zThTui1CnN7ZkNBlMUl8wuD4EYoD+0PcoR9HAIcasc0ViQkzDx3Pyest+pYAiPRz1ptwkwj7+2LcMujBK/YmawOpyh8eeb3Iqgf9Zws6fN0XRuUxFvZEVlsTmd/VZgrTjPuXl/zOB4qClAvU2OTEtwjMJ553Lf+FztiYgKzGDb8C9/hr9bavlhVbknp18RfjX/Q4sefrxGBQ3hhFK7aDvegy64XGgYlgrXM/zCRt27/kBjCwNETbN+CL1/3Nq1uvjxeMHvju6meVMrQEjIIZy6OLEf3Z/HhQVrBoiE2iIB3D6Qqmk5Q9/BGm4cztCHf5pBGdHXLev4P/MlIMXyO3xBpZREkjHbP6dVqQMlj9MuHlOyDksyqwI4f5czxLqjNiJBtTQogC8GY+osrs0KAAReifnuCMlJkFPGI6VG58bTXB1vljrZtJ6HiYSg12SA7MPjxOzt1TDZE/S034dl7pmu5dKa+B4wF625gLZGb9ITimnQ2aqFn00yrOTy/AeMq1Woi7KPziMvftnUilfj5B3ZrZKozviyGvbMZkrtSUAdzvSL8YMkG9TLa1EDETJxDHYSzGMvQZNWEBNlNs/3ME8EkaR8OqMGqlxdNlBZDE2AUYMQToMGctJ0RBPLjK2uH0NpkezvzhowKslIBW1baaBqcDOSO4J379DA7tBEQ8Qz/2fWxUXvJnAxpEfsItFW2aAEU0gRwdXaL5vHKV6+lugOF1gEIYYO3ytjxW6CzXZACYqMJCWJk/qy1UxKx+nLdYjTXIslsrL/Ds08Zxo1+4ur3goVw2HM0eMbYBq2oTdLbL0DOQEkDK8ftq/MQ6tAlWzV8HZdRbHXp12Zmm9wAmtTgRMwwwu1dNBY/6Y2dMQORHOqEAx3AL+lXUG56b9OsmhVcVaglmR5o1PJVFX/ARpP8tr55au5rVfVBpIjJuO9yKd/lEd3BvnBWt0Yq7k5b31FNpPiQy/aoRaQzoMiinunvFZGR9l70CRv+DIZtc8veiJOhV8o3ZHlK3Hkvodig5RB3BRhBR3PQcvYkxkDT9Ob95OFIIl52LRwh6OFFB/RcbKu0ZditHPzWa8pjF0z2Ga2caA1bUc7EP9WsG75YDfGUckZBL7UTd/dCQQhohx+gs1NyYcLQk$6,5,4$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.1930790Z collectSensorData NSString len=1692 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$Jicr4yagInzkNkL9RYhKriq2E5h6hiYxJc4zP17I1gocdrjilxdildBWaqbjT1NG9wIc+HEpzTN4IXr6zluab4Y9GUr+1IX6Eke6z3HJRMjx5Jafl7wjh+9+KtPJIHUkiaNTVP1wWgz4zThTui1CnN7ZkNBlMUl8wuD4EYoD+0PcoR9HAIcasc0ViQkzDx3Pyest+pYAiPRz1ptwkwj7+2LcMujBK/YmawOpyh8eeb3Iqgf9Zws6fN0XRuUxFvZEVlsTmd/VZgrTjPuXl/zOB4qClAvU2OTEtwjMJ553Lf+FztiYgKzGDb8C9/hr9bavlhVbknp18RfjX/Q4sefrxGBQ3hhFK7aDvegy64XGgYlgrXM/zCRt27/kBjCwNETbN+CL1/3Nq1uvjxeMHvju6meVMrQEjIIZy6OLEf3Z/HhQVrBoiE2iIB3D6Qqmk5Q9/BGm4cztCHf5pBGdHXLev4P/MlIMXyO3xBpZREkjHbP6dVqQMlj9MuHlOyDksyqwI4f5czxLqjNiJBtTQogC8GY+osrs0KAAReifnuCMlJkFPGI6VG58bTXB1vljrZtJ6HiYSg12SA7MPjxOzt1TDZE/S034dl7pmu5dKa+B4wF625gLZGb9ITimnQ2aqFn00yrOTy/AeMq1Woi7KPziMvftnUilfj5B3ZrZKozviyGvbMZkrtSUAdzvSL8YMkG9TLa1EDETJxDHYSzGMvQZNWEBNlNs/3ME8EkaR8OqMGqlxdNlBZDE2AUYMQToMGctJ0RBPLjK2uH0NpkezvzhowKslIBW1baaBqcDOSO4J379DA7tBEQ8Qz/2fWxUXvJnAxpEfsItFW2aAEU0gRwdXaL5vHKV6+lugOF1gEIYYO3ytjxW6CzXZACYqMJCWJk/qy1UxKx+nLdYjTXIslsrL/Ds08Zxo1+4ur3goVw2HM0eMbYBq2oTdLbL0DOQEkDK8ftq/MQ6tAlWzV8HZdRbHXp12Zmm9wAmtTgRMwwwu1dNBY/6Y2dMQORHOqEAx3AL+lXUG56b9OsmhVcVaglmR5o1PJVFX/ARpP8tr55au5rVfVBpIjJuO9yKd/lEd3BvnBWt0Yq7k5b31FNpPiQy/aoRaQzoMiinunvFZGR9l70CRv+DIZtc8veiJOhV8o3ZHlK3Hkvodig5RB3BRhBR3PQcvYkxkDT9Ob95OFIIl52LRwh6OFFB/RcbKu0ZditHPzWa8pjF0z2Ga2caA1bUc7EP9WsG75YDfGUckZBL7UTd/dCQQhohx+gs1NyYcLQk$6,5,4$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.1950620Z HOOK -[CYFManager buildSensorData]
+2026-12-05T21:44:07.2040250Z MGR buildCprSignalDataWithCachedSignal:0
+2026-12-05T21:44:07.2137950Z HOOK -[CYFSecureSensorData build:error:] enter
+2026-12-05T21:44:07.2246220Z build arg NSString len=895 value=4.2.0-1,2,-94,-100,-1,uaend,-1,874,402,-1,-1,1,en,26.2,-1,iPhone,-1,arm64,-1,com.fedex.mobile.home,-1,-1,42832BB4-4EE9-46EA-9CA5-CFA5A781C395,0,-1,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,10417,2922145244,898253503318-1,2,-94,-101,do_dis,dm_dis,t_en-1,2,-94,-102,-1,2,-94,-103,-1,2,-94,-104,-2,3,-50,-201,VirtualMac2,1-1,2,-94,-108,-1,2,-94,-109,-1,2,-94,-111,-1,2,-94,-112,20,6619,59,9999,999099,9999,164700,1647,20963-1,2,-94,-115,0,0,0,0,0,10061,0,0,0,0,1375,364,-1,913977141322716657,1796507006636,13,1,0,0-1,2,-94,-117,-1,2,-94,-120,-1,2,-94,-141,-1,2,-94,-142,-1,2,-94,-143,-1,2,-94,-150,0,0-1,2,-94,-162,-1,2,-94,-163,-1,-1,7.33.1,1,1796507006637,1796507006637-1,2,-94,-165,iOS,en-US,0,iPhone,192.168.64.10-1,2,-94,-167,-1-1,2,-94,-240,0-1,2,-94,-170,6588,4532,4273,6073-1,2,-94,-171,https://api.fedex.com-1,2,-94,-172,1050,5642,188,3191-1,2,-94,-173,-1,2,-94,-174,3241,1633,4060,164
+2026-12-05T21:44:07.2346410Z sample saved build_003.txt len=895
+2026-12-05T21:44:07.2452690Z build result NSString len=1617 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$FHK6MbEaFWefj9YCPum5FMO2ILYGr+o3DxElQxopPwBLT2R1EAZkcWC1du8XEAUgl08EERJFN7k9DI7pfZ0tipStwVrRhder7gB2RF3ZdrS0+DzjDF5sh/DQ2XMki3ZpZds+HQVTQABtnRYMPUH83GI2GHUqn+K3w+08ojYeZkgPZufDu9XpSQ4MMi5Ine5sqoWTvQgcd2cWX4sAo0vUN4chxI8vkCPNNHjnF8ELhL9lj/OzPpmvyUJmADO0tFH/bcBjvcOHmIQroxVCPXMSb9VimJQ9Ys70MbcsMLr3JKn1fJvqAMaxfk8q2kdARIm4u0TxBRW+pBle8o02B6LTGsuKv8OjFW5As0OP/O0znCoHiOruPv5UB7U6kj3KqM42NZOzSxTbssLUHh2sOUSh7G7vA4uIyBFFn967RcQtpj75iChSUlMPXXKIy20wHAxhNpVniedXdzQuBgpiE9JLKYFXjHVwaoWRxV57PyYw/subIsErgHcQ5ivSX/ekLc0I44V0qHwF3y3y2Ef77LfpBMiD2K9SPupE4OuP+IPkk7Zb4akTkXIVIk0FirCGX+7kbl8ZmK3+bunoIeQFiwWZewPFH3+OEVRas6oydtKQgE186knrQCxvuppDD5wO1+L+rqFQwgngnxL+XMN0iIvsPNR1l3lC1HqJ1kz6WSQ3cZ5ReGHTUpVAST7rsGZrssgcm9DG9jhM3IhYtbGpj81JgWxgNjnINmcEHN86jUUjghw6/EL4kuhHlJIRkACoOczrdCqpOBdkEDfW/eI1i6TFlS9E73x7yVkHwUVthMLvnYgm4IyTHhDLQB7O2js6cb5FwFdgonwFi8gIXM9ABQabqO3g6HhydhB9O7gxvQ8ntbvkQFCe5UhohQCvvHl2LL/fw4bYES9rZLCypRi+EyfrGhxvLEoPFEFNqyHBFl6T1D+hLzVwhaCT1DBjd57OeBBCJ2T5sag2wnmvDING7VE20Yt+YfPjjASEqFUUqQ4ZvUcaH+PAekzl8uUufeWf9tZWcHbrcDNrsDQV9acGlq3yaHsp541Z3dgBeIpEcnoLMCNtuqSYFcot7G7jIlhUZPTgBg/61DXOBni7PZBmhzIxT51ohFm5DLcgTZSOKvBePbR+n92dlex6ick9fxx8ncHMuRDFrlVZ8sy3pi0yr0L+akDZ7G744aE4pzzjubsdIpj/WszI8cqEIZxvf0RjruKJDxNwrSUiwmjTPxzjwL0fYBcDk4Cvm0IjK30Qv/CLbNo=$4,2,10
+2026-12-05T21:44:07.2548740Z sample saved encrypted_003.txt len=1617
+2026-12-05T21:44:07.2666970Z buildSensorData result NSString len=1673 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$FHK6MbEaFWefj9YCPum5FMO2ILYGr+o3DxElQxopPwBLT2R1EAZkcWC1du8XEAUgl08EERJFN7k9DI7pfZ0tipStwVrRhder7gB2RF3ZdrS0+DzjDF5sh/DQ2XMki3ZpZds+HQVTQABtnRYMPUH83GI2GHUqn+K3w+08ojYeZkgPZufDu9XpSQ4MMi5Ine5sqoWTvQgcd2cWX4sAo0vUN4chxI8vkCPNNHjnF8ELhL9lj/OzPpmvyUJmADO0tFH/bcBjvcOHmIQroxVCPXMSb9VimJQ9Ys70MbcsMLr3JKn1fJvqAMaxfk8q2kdARIm4u0TxBRW+pBle8o02B6LTGsuKv8OjFW5As0OP/O0znCoHiOruPv5UB7U6kj3KqM42NZOzSxTbssLUHh2sOUSh7G7vA4uIyBFFn967RcQtpj75iChSUlMPXXKIy20wHAxhNpVniedXdzQuBgpiE9JLKYFXjHVwaoWRxV57PyYw/subIsErgHcQ5ivSX/ekLc0I44V0qHwF3y3y2Ef77LfpBMiD2K9SPupE4OuP+IPkk7Zb4akTkXIVIk0FirCGX+7kbl8ZmK3+bunoIeQFiwWZewPFH3+OEVRas6oydtKQgE186knrQCxvuppDD5wO1+L+rqFQwgngnxL+XMN0iIvsPNR1l3lC1HqJ1kz6WSQ3cZ5ReGHTUpVAST7rsGZrssgcm9DG9jhM3IhYtbGpj81JgWxgNjnINmcEHN86jUUjghw6/EL4kuhHlJIRkACoOczrdCqpOBdkEDfW/eI1i6TFlS9E73x7yVkHwUVthMLvnYgm4IyTHhDLQB7O2js6cb5FwFdgonwFi8gIXM9ABQabqO3g6HhydhB9O7gxvQ8ntbvkQFCe5UhohQCvvHl2LL/fw4bYES9rZLCypRi+EyfrGhxvLEoPFEFNqyHBFl6T1D+hLzVwhaCT1DBjd57OeBBCJ2T5sag2wnmvDING7VE20Yt+YfPjjASEqFUUqQ4ZvUcaH+PAekzl8uUufeWf9tZWcHbrcDNrsDQV9acGlq3yaHsp541Z3dgBeIpEcnoLMCNtuqSYFcot7G7jIlhUZPTgBg/61DXOBni7PZBmhzIxT51ohFm5DLcgTZSOKvBePbR+n92dlex6ick9fxx8ncHMuRDFrlVZ8sy3pi0yr0L+akDZ7G744aE4pzzjubsdIpj/WszI8cqEIZxvf0RjruKJDxNwrSUiwmjTPxzjwL0fYBcDk4Cvm0IjK30Qv/CLbNo=$4,2,10$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.2756730Z buildSensorData NSString len=1673 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$FHK6MbEaFWefj9YCPum5FMO2ILYGr+o3DxElQxopPwBLT2R1EAZkcWC1du8XEAUgl08EERJFN7k9DI7pfZ0tipStwVrRhder7gB2RF3ZdrS0+DzjDF5sh/DQ2XMki3ZpZds+HQVTQABtnRYMPUH83GI2GHUqn+K3w+08ojYeZkgPZufDu9XpSQ4MMi5Ine5sqoWTvQgcd2cWX4sAo0vUN4chxI8vkCPNNHjnF8ELhL9lj/OzPpmvyUJmADO0tFH/bcBjvcOHmIQroxVCPXMSb9VimJQ9Ys70MbcsMLr3JKn1fJvqAMaxfk8q2kdARIm4u0TxBRW+pBle8o02B6LTGsuKv8OjFW5As0OP/O0znCoHiOruPv5UB7U6kj3KqM42NZOzSxTbssLUHh2sOUSh7G7vA4uIyBFFn967RcQtpj75iChSUlMPXXKIy20wHAxhNpVniedXdzQuBgpiE9JLKYFXjHVwaoWRxV57PyYw/subIsErgHcQ5ivSX/ekLc0I44V0qHwF3y3y2Ef77LfpBMiD2K9SPupE4OuP+IPkk7Zb4akTkXIVIk0FirCGX+7kbl8ZmK3+bunoIeQFiwWZewPFH3+OEVRas6oydtKQgE186knrQCxvuppDD5wO1+L+rqFQwgngnxL+XMN0iIvsPNR1l3lC1HqJ1kz6WSQ3cZ5ReGHTUpVAST7rsGZrssgcm9DG9jhM3IhYtbGpj81JgWxgNjnINmcEHN86jUUjghw6/EL4kuhHlJIRkACoOczrdCqpOBdkEDfW/eI1i6TFlS9E73x7yVkHwUVthMLvnYgm4IyTHhDLQB7O2js6cb5FwFdgonwFi8gIXM9ABQabqO3g6HhydhB9O7gxvQ8ntbvkQFCe5UhohQCvvHl2LL/fw4bYES9rZLCypRi+EyfrGhxvLEoPFEFNqyHBFl6T1D+hLzVwhaCT1DBjd57OeBBCJ2T5sag2wnmvDING7VE20Yt+YfPjjASEqFUUqQ4ZvUcaH+PAekzl8uUufeWf9tZWcHbrcDNrsDQV9acGlq3yaHsp541Z3dgBeIpEcnoLMCNtuqSYFcot7G7jIlhUZPTgBg/61DXOBni7PZBmhzIxT51ohFm5DLcgTZSOKvBePbR+n92dlex6ick9fxx8ncHMuRDFrlVZ8sy3pi0yr0L+akDZ7G744aE4pzzjubsdIpj/WszI8cqEIZxvf0RjruKJDxNwrSUiwmjTPxzjwL0fYBcDk4Cvm0IjK30Qv/CLbNo=$4,2,10$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.3324750Z getDefaultOrCachedSensorData NSString len=14 value=default-mobile
+2026-12-05T21:44:07.3459270Z HEARTBEAT 8 D:collectTestData
+2026-12-05T21:44:07.4326010Z collectTestData class=__NSDictionaryM desc={
+2026-12-05T21:44:07.4339300Z     "cpr_signal" = "";
+2026-12-05T21:44:07.4445850Z     "dsc_signal" = "";
+2026-12-05T21:44:07.4560640Z     "dsc_status" = Disabled;
+2026-12-05T21:44:07.4707730Z     "motion_count" = 0;
+2026-12-05T21:44:07.5030150Z     "motion_totalCount" = 0;
+2026-12-05T21:44:07.5367680Z     "ori_count" = 0;
+2026-12-05T21:44:07.5548260Z     "ori_totalCount" = 0;
+2026-12-05T21:44:07.5654730Z     "pow_status" = "";
+2026-12-05T21:44:07.5757160Z     "text_totalChangeCount" = 0;
+2026-12-05T21:44:07.5858230Z     "text_totalCount" = 0;
+2026-12-05T21:44:07.5959550Z     "touch_totalCount" = 0;
+2026-12-05T21:44:07.6066100Z     "touch_totalMoveCount" = 0;
+2026-12-05T21:44:07.6172200Z     "touch_totalUpDownCount" = 0;
+2026-12-05T21:44:07.6273950Z }
+2026-12-05T21:44:07.6379940Z HEARTBEAT 9 D:pump2
+2026-12-05T21:44:07.6481360Z HOOK +[CYFMonitor getSensorData]
+2026-12-05T21:44:07.6626620Z HOOK -[CYFManager collectSensorData]
+2026-12-05T21:44:07.6727970Z HOOK -[CYFManager buildSensorData]
+2026-12-05T21:44:07.6877490Z MGR buildCprSignalDataWithCachedSignal:0
+2026-12-05T21:44:07.6904370Z HOOK -[CYFSecureSensorData build:error:] enter
+2026-12-05T21:44:07.7213540Z build arg NSString len=897 value=4.2.0-1,2,-94,-100,-1,uaend,-1,874,402,-1,-1,1,en,26.2,-1,iPhone,-1,arm64,-1,com.fedex.mobile.home,-1,-1,42832BB4-4EE9-46EA-9CA5-CFA5A781C395,0,-1,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,10417,4207484345,898253503318-1,2,-94,-101,do_dis,dm_dis,t_en-1,2,-94,-102,-1,2,-94,-103,-1,2,-94,-104,-2,3,-50,-201,VirtualMac2,1-1,2,-94,-108,-1,2,-94,-109,-1,2,-94,-111,-1,2,-94,-112,20,6619,59,9999,999099,9999,164700,1647,20963-1,2,-94,-115,0,0,0,0,0,20074,0,0,0,0,1375,2035,-1,1835473705232342354,1796507006636,13,1,0,0-1,2,-94,-117,-1,2,-94,-120,-1,2,-94,-141,-1,2,-94,-142,-1,2,-94,-143,-1,2,-94,-150,0,0-1,2,-94,-162,-1,2,-94,-163,-1,-1,7.33.1,1,1796507006637,1796507006637-1,2,-94,-165,iOS,en-US,0,iPhone,192.168.64.10-1,2,-94,-167,-1-1,2,-94,-240,0-1,2,-94,-170,3450,6754,5900,5380-1,2,-94,-171,https://api.fedex.com-1,2,-94,-172,4319,2711,262,3447-1,2,-94,-173,-1,2,-94,-174,3234,7746,4007,155
+2026-12-05T21:44:07.7332100Z sample saved build_004.txt len=897
+2026-12-05T21:44:07.7446920Z build result NSString len=1639 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$kr6UoyYRkhGt45lrdg2FQCkPm7qSJIQA/KUj7lmK9E6H4YtgaeOzDU5k5+DijlhLfSn0ki3BKjkOHYtTORcnWYVDd6BssaqEpNokiV1Q0ZOwG3tmdwNcUE4fU0W3pzbNHOa5b33qkEINdfgAn+ONNKe+CU6UlJWflZUU8ubULPxJrouAHT83d4IiigE9cq8SQwnJtH5BX6JSqgXESs5hyGksB6PDoUGaaLUVWGITK7gHoVOSDKjRZVGA64LJIYdvlqYOaFdlA4+4wCHprF5mnEUVDiAzGEA8RFe/8uwoPlEvaQiqkYBxvFuifDTpEZ7CTKYlaEoF21+h0Ro752Ab1RGyiZI3GLc+HEggFuytqJbMUNcO7EZieKsLNfVWanvpZmBpBwbJqnFKdfYWuq1wqPdtk7I91zMOL9svWcRiSO3AeT3xUWwi41cPD3sTMC4RU2Icw1bTj8Pk63UEBx4+GniTlhbsOhvjJr6X6byHegT2JOt2LQ8u4/tiREV/M+6tmR1SAda6lxSffSatfM/RhItKZ/TGEMn21/9KJaQ4gCQp8Mfz0bi8zjXWgnXBTC0/MM2Y9zdHaLbhqEXRlVe1YySxpo8zKSI2hsIK2OCwedCv2xpojTq9EDlfS7hvYs27bk0b2czhL+B7GAmCwCFaaEQBN77HYVJrFAc03IaE3EVgr4hvNrhD+CUDdaUaw49T9Kkr9fNvWmscIbWfa0xxHSzEuMnxYB8oP1ish2pWoKPfyleNpRC5Q5kienKC9xeRfIqQDORhf8F9TtEufrbH+eVMsNmJchbISFnrViQ/ySNuosyY97GDQtrjvOdDRqnfXSUkDy9PBUaQ56FzLqTJ1fDCnUrDtvy73FSF0jczIgQYqQy2BhZVFsjBAVT+1OxckKXoms0yDJJyzHHUdWvurdXZSyLe+IqyXH0IfjrlcQ8qK11NctnqTghrc+21CNER+RLj3hH6YRKev8IWtTIM4baaf61ch1EDPCoXL1pyrIDDofArfKjQZT9gBXEdjry2tnpQ5WU+PlD7LUTFgE5CjW9ojwHfCFxWgY+hFypM44/rwLErcuDqESB291fU5HCMzyLFnZrbuVEtdQxzx/YzHHPXje3otjfQD/Fsk/LmSZCg3FiS79uGm4ygxUJMUeR2xlr8eGcr0F0u8cpya8EoJOGyYhswn+Q0vPsg4n0aKP8RQrv9cDAz8tR05tqQC/WqvsrV/NPBb86VA/q+ONpf7EFGsStWlXSL40DLT/naOuLEqygkOtdj8ezsYGuMvkEJ$19,10,12
+2026-12-05T21:44:07.7588030Z sample saved encrypted_004.txt len=1639
+2026-12-05T21:44:07.7704640Z buildSensorData result NSString len=1695 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$kr6UoyYRkhGt45lrdg2FQCkPm7qSJIQA/KUj7lmK9E6H4YtgaeOzDU5k5+DijlhLfSn0ki3BKjkOHYtTORcnWYVDd6BssaqEpNokiV1Q0ZOwG3tmdwNcUE4fU0W3pzbNHOa5b33qkEINdfgAn+ONNKe+CU6UlJWflZUU8ubULPxJrouAHT83d4IiigE9cq8SQwnJtH5BX6JSqgXESs5hyGksB6PDoUGaaLUVWGITK7gHoVOSDKjRZVGA64LJIYdvlqYOaFdlA4+4wCHprF5mnEUVDiAzGEA8RFe/8uwoPlEvaQiqkYBxvFuifDTpEZ7CTKYlaEoF21+h0Ro752Ab1RGyiZI3GLc+HEggFuytqJbMUNcO7EZieKsLNfVWanvpZmBpBwbJqnFKdfYWuq1wqPdtk7I91zMOL9svWcRiSO3AeT3xUWwi41cPD3sTMC4RU2Icw1bTj8Pk63UEBx4+GniTlhbsOhvjJr6X6byHegT2JOt2LQ8u4/tiREV/M+6tmR1SAda6lxSffSatfM/RhItKZ/TGEMn21/9KJaQ4gCQp8Mfz0bi8zjXWgnXBTC0/MM2Y9zdHaLbhqEXRlVe1YySxpo8zKSI2hsIK2OCwedCv2xpojTq9EDlfS7hvYs27bk0b2czhL+B7GAmCwCFaaEQBN77HYVJrFAc03IaE3EVgr4hvNrhD+CUDdaUaw49T9Kkr9fNvWmscIbWfa0xxHSzEuMnxYB8oP1ish2pWoKPfyleNpRC5Q5kienKC9xeRfIqQDORhf8F9TtEufrbH+eVMsNmJchbISFnrViQ/ySNuosyY97GDQtrjvOdDRqnfXSUkDy9PBUaQ56FzLqTJ1fDCnUrDtvy73FSF0jczIgQYqQy2BhZVFsjBAVT+1OxckKXoms0yDJJyzHHUdWvurdXZSyLe+IqyXH0IfjrlcQ8qK11NctnqTghrc+21CNER+RLj3hH6YRKev8IWtTIM4baaf61ch1EDPCoXL1pyrIDDofArfKjQZT9gBXEdjry2tnpQ5WU+PlD7LUTFgE5CjW9ojwHfCFxWgY+hFypM44/rwLErcuDqESB291fU5HCMzyLFnZrbuVEtdQxzx/YzHHPXje3otjfQD/Fsk/LmSZCg3FiS79uGm4ygxUJMUeR2xlr8eGcr0F0u8cpya8EoJOGyYhswn+Q0vPsg4n0aKP8RQrv9cDAz8tR05tqQC/WqvsrV/NPBb86VA/q+ONpf7EFGsStWlXSL40DLT/naOuLEqygkOtdj8ezsYGuMvkEJ$19,10,12$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.7735840Z collectSensorData result NSString len=1695 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$kr6UoyYRkhGt45lrdg2FQCkPm7qSJIQA/KUj7lmK9E6H4YtgaeOzDU5k5+DijlhLfSn0ki3BKjkOHYtTORcnWYVDd6BssaqEpNokiV1Q0ZOwG3tmdwNcUE4fU0W3pzbNHOa5b33qkEINdfgAn+ONNKe+CU6UlJWflZUU8ubULPxJrouAHT83d4IiigE9cq8SQwnJtH5BX6JSqgXESs5hyGksB6PDoUGaaLUVWGITK7gHoVOSDKjRZVGA64LJIYdvlqYOaFdlA4+4wCHprF5mnEUVDiAzGEA8RFe/8uwoPlEvaQiqkYBxvFuifDTpEZ7CTKYlaEoF21+h0Ro752Ab1RGyiZI3GLc+HEggFuytqJbMUNcO7EZieKsLNfVWanvpZmBpBwbJqnFKdfYWuq1wqPdtk7I91zMOL9svWcRiSO3AeT3xUWwi41cPD3sTMC4RU2Icw1bTj8Pk63UEBx4+GniTlhbsOhvjJr6X6byHegT2JOt2LQ8u4/tiREV/M+6tmR1SAda6lxSffSatfM/RhItKZ/TGEMn21/9KJaQ4gCQp8Mfz0bi8zjXWgnXBTC0/MM2Y9zdHaLbhqEXRlVe1YySxpo8zKSI2hsIK2OCwedCv2xpojTq9EDlfS7hvYs27bk0b2czhL+B7GAmCwCFaaEQBN77HYVJrFAc03IaE3EVgr4hvNrhD+CUDdaUaw49T9Kkr9fNvWmscIbWfa0xxHSzEuMnxYB8oP1ish2pWoKPfyleNpRC5Q5kienKC9xeRfIqQDORhf8F9TtEufrbH+eVMsNmJchbISFnrViQ/ySNuosyY97GDQtrjvOdDRqnfXSUkDy9PBUaQ56FzLqTJ1fDCnUrDtvy73FSF0jczIgQYqQy2BhZVFsjBAVT+1OxckKXoms0yDJJyzHHUdWvurdXZSyLe+IqyXH0IfjrlcQ8qK11NctnqTghrc+21CNER+RLj3hH6YRKev8IWtTIM4baaf61ch1EDPCoXL1pyrIDDofArfKjQZT9gBXEdjry2tnpQ5WU+PlD7LUTFgE5CjW9ojwHfCFxWgY+hFypM44/rwLErcuDqESB291fU5HCMzyLFnZrbuVEtdQxzx/YzHHPXje3otjfQD/Fsk/LmSZCg3FiS79uGm4ygxUJMUeR2xlr8eGcr0F0u8cpya8EoJOGyYhswn+Q0vPsg4n0aKP8RQrv9cDAz8tR05tqQC/WqvsrV/NPBb86VA/q+ONpf7EFGsStWlXSL40DLT/naOuLEqygkOtdj8ezsYGuMvkEJ$19,10,12$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.7856760Z getSensorData result NSString len=1695 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$kr6UoyYRkhGt45lrdg2FQCkPm7qSJIQA/KUj7lmK9E6H4YtgaeOzDU5k5+DijlhLfSn0ki3BKjkOHYtTORcnWYVDd6BssaqEpNokiV1Q0ZOwG3tmdwNcUE4fU0W3pzbNHOa5b33qkEINdfgAn+ONNKe+CU6UlJWflZUU8ubULPxJrouAHT83d4IiigE9cq8SQwnJtH5BX6JSqgXESs5hyGksB6PDoUGaaLUVWGITK7gHoVOSDKjRZVGA64LJIYdvlqYOaFdlA4+4wCHprF5mnEUVDiAzGEA8RFe/8uwoPlEvaQiqkYBxvFuifDTpEZ7CTKYlaEoF21+h0Ro752Ab1RGyiZI3GLc+HEggFuytqJbMUNcO7EZieKsLNfVWanvpZmBpBwbJqnFKdfYWuq1wqPdtk7I91zMOL9svWcRiSO3AeT3xUWwi41cPD3sTMC4RU2Icw1bTj8Pk63UEBx4+GniTlhbsOhvjJr6X6byHegT2JOt2LQ8u4/tiREV/M+6tmR1SAda6lxSffSatfM/RhItKZ/TGEMn21/9KJaQ4gCQp8Mfz0bi8zjXWgnXBTC0/MM2Y9zdHaLbhqEXRlVe1YySxpo8zKSI2hsIK2OCwedCv2xpojTq9EDlfS7hvYs27bk0b2czhL+B7GAmCwCFaaEQBN77HYVJrFAc03IaE3EVgr4hvNrhD+CUDdaUaw49T9Kkr9fNvWmscIbWfa0xxHSzEuMnxYB8oP1ish2pWoKPfyleNpRC5Q5kienKC9xeRfIqQDORhf8F9TtEufrbH+eVMsNmJchbISFnrViQ/ySNuosyY97GDQtrjvOdDRqnfXSUkDy9PBUaQ56FzLqTJ1fDCnUrDtvy73FSF0jczIgQYqQy2BhZVFsjBAVT+1OxckKXoms0yDJJyzHHUdWvurdXZSyLe+IqyXH0IfjrlcQ8qK11NctnqTghrc+21CNER+RLj3hH6YRKev8IWtTIM4baaf61ch1EDPCoXL1pyrIDDofArfKjQZT9gBXEdjry2tnpQ5WU+PlD7LUTFgE5CjW9ojwHfCFxWgY+hFypM44/rwLErcuDqESB291fU5HCMzyLFnZrbuVEtdQxzx/YzHHPXje3otjfQD/Fsk/LmSZCg3FiS79uGm4ygxUJMUeR2xlr8eGcr0F0u8cpya8EoJOGyYhswn+Q0vPsg4n0aKP8RQrv9cDAz8tR05tqQC/WqvsrV/NPBb86VA/q+ONpf7EFGsStWlXSL40DLT/naOuLEqygkOtdj8ezsYGuMvkEJ$19,10,12$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.8004770Z sample saved sensor_002.txt len=1695
+2026-12-05T21:44:07.8113900Z getSensorData#2 NSString len=1695 value=5,i,bThKWQ8NXSRGHe56zpDM+SfzB9HS+NmyGpprpoq4sgkUAgtWBztHLiGbUlGHFG1qtadoG0D1tbTlJUKKwDggFt+S3FrZcadErhSF3sLq8J6zQvui8SyloqQJ3e7RIaV+AAY3t9Fx7Blsxq2Vk8F1EKOIJX3AJeueEkcWPsqljUk=,qYl5QSoOTVBrlJwg9QhadPWI0LEmSlW/kKOSd0Lbzgw07pC/RX3e9BadmjDaSKAPDFjuB5zSJqOC96dh2Rl/6qL3foRSvuuo4Py9S6Ut3h/SBkIvx3dcvYdARnGjDDhJK4+2W9p6nQtQXrCLhPOqtllY/sUTT5ZYSTdFfAnXdsU=$kr6UoyYRkhGt45lrdg2FQCkPm7qSJIQA/KUj7lmK9E6H4YtgaeOzDU5k5+DijlhLfSn0ki3BKjkOHYtTORcnWYVDd6BssaqEpNokiV1Q0ZOwG3tmdwNcUE4fU0W3pzbNHOa5b33qkEINdfgAn+ONNKe+CU6UlJWflZUU8ubULPxJrouAHT83d4IiigE9cq8SQwnJtH5BX6JSqgXESs5hyGksB6PDoUGaaLUVWGITK7gHoVOSDKjRZVGA64LJIYdvlqYOaFdlA4+4wCHprF5mnEUVDiAzGEA8RFe/8uwoPlEvaQiqkYBxvFuifDTpEZ7CTKYlaEoF21+h0Ro752Ab1RGyiZI3GLc+HEggFuytqJbMUNcO7EZieKsLNfVWanvpZmBpBwbJqnFKdfYWuq1wqPdtk7I91zMOL9svWcRiSO3AeT3xUWwi41cPD3sTMC4RU2Icw1bTj8Pk63UEBx4+GniTlhbsOhvjJr6X6byHegT2JOt2LQ8u4/tiREV/M+6tmR1SAda6lxSffSatfM/RhItKZ/TGEMn21/9KJaQ4gCQp8Mfz0bi8zjXWgnXBTC0/MM2Y9zdHaLbhqEXRlVe1YySxpo8zKSI2hsIK2OCwedCv2xpojTq9EDlfS7hvYs27bk0b2czhL+B7GAmCwCFaaEQBN77HYVJrFAc03IaE3EVgr4hvNrhD+CUDdaUaw49T9Kkr9fNvWmscIbWfa0xxHSzEuMnxYB8oP1ish2pWoKPfyleNpRC5Q5kienKC9xeRfIqQDORhf8F9TtEufrbH+eVMsNmJchbISFnrViQ/ySNuosyY97GDQtrjvOdDRqnfXSUkDy9PBUaQ56FzLqTJ1fDCnUrDtvy73FSF0jczIgQYqQy2BhZVFsjBAVT+1OxckKXoms0yDJJyzHHUdWvurdXZSyLe+IqyXH0IfjrlcQ8qK11NctnqTghrc+21CNER+RLj3hH6YRKev8IWtTIM4baaf61ch1EDPCoXL1pyrIDDofArfKjQZT9gBXEdjry2tnpQ5WU+PlD7LUTFgE5CjW9ojwHfCFxWgY+hFypM44/rwLErcuDqESB291fU5HCMzyLFnZrbuVEtdQxzx/YzHHPXje3otjfQD/Fsk/LmSZCg3FiS79uGm4ygxUJMUeR2xlr8eGcr0F0u8cpya8EoJOGyYhswn+Q0vPsg4n0aKP8RQrv9cDAz8tR05tqQC/WqvsrV/NPBb86VA/q+ONpf7EFGsStWlXSL40DLT/naOuLEqygkOtdj8ezsYGuMvkEJ$19,10,12$$$$0&&&42832BB4-4EE9-46EA-9CA5-CFA5A781C395&&&0&&&4.2.0
+2026-12-05T21:44:07.8236100Z HEARTBEAT 10 D:signals
+2026-12-05T21:44:07.8339530Z snapshot sharedInstance class=MCUwhgejpKcGklfRFf desc=<MCUwhgejpKcGklfRFf: 0x600001720140>
+2026-12-05T21:44:07.8447850Z bmpServerSideSignal = nil
+2026-12-05T21:44:07.8690080Z getBmpServerSignal = nil
+2026-12-05T21:44:07.8919700Z DEFAULTS[standard] count=15
+2026-12-05T21:44:07.9102000Z   com.akamai.botman.defaults.session_data = {length = 308, bytes = 0x596e4273 61584e30 4d444455 41514944 ... 41414141 71413d3d }
+2026-12-05T21:44:07.9221060Z DEFAULTS[com.akamai.botman.defaults] count=14
+2026-12-05T21:44:07.9246420Z DEFAULTS[com.akamai.bap] count=14
+2026-12-05T21:44:07.9347880Z DEFAULTS[com.akamai.botman] count=14
+2026-12-05T21:44:07.9458580Z HEARTBEAT 11 phase done
+2026-12-05T21:44:07.9567150Z === harness done phase=3 ===
+2026-12-05T21:44:07.9694860Z ----- fedex_p3 files -----
+2026-12-05T21:44:07.9803640Z total 168
+2026-12-05T21:44:07.9905560Z drwxr-xr-x  15 runner  staff    480 Dec  5 21:43 .
+2026-12-05T21:44:08.0008620Z drwxr-xr-x@  7 runner  staff    224 Dec  5 21:42 ..
+2026-12-05T21:44:08.0110130Z -rw-r--r--@  1 runner  staff    723 Dec  5 21:43 build_001.txt
+2026-12-05T21:44:08.0215210Z -rw-r--r--@  1 runner  staff    896 Dec  5 21:43 build_002.txt
+2026-12-05T21:44:08.0317590Z -rw-r--r--@  1 runner  staff    895 Dec  5 21:43 build_003.txt
+2026-12-05T21:44:08.0597820Z -rw-r--r--@  1 runner  staff    897 Dec  5 21:43 build_004.txt
+2026-12-05T21:44:08.0702980Z -rw-r--r--   1 runner  staff      0 Dec  5 21:43 crash.log
+2026-12-05T21:44:08.0803600Z -rw-r--r--@  1 runner  staff   1404 Dec  5 21:43 encrypted_001.txt
+2026-12-05T21:44:08.0927800Z -rw-r--r--@  1 runner  staff   1636 Dec  5 21:43 encrypted_002.txt
+2026-12-05T21:44:08.1028930Z -rw-r--r--@  1 runner  staff   1617 Dec  5 21:43 encrypted_003.txt
+2026-12-05T21:44:08.1131240Z -rw-r--r--@  1 runner  staff   1639 Dec  5 21:43 encrypted_004.txt
+2026-12-05T21:44:08.1256960Z -rw-r--r--   1 runner  staff  38750 Dec  5 21:43 harness.log
+2026-12-05T21:44:08.1381490Z -rw-r--r--@  1 runner  staff    269 Dec  5 21:43 key.pem
+2026-12-05T21:44:08.1482910Z -rw-r--r--@  1 runner  staff   1460 Dec  5 21:43 sensor_001.txt
+2026-12-05T21:44:08.1591380Z -rw-r--r--@  1 runner  staff   1695 Dec  5 21:43 sensor_002.txt
+2026-12-05T21:44:08.1704180Z 
+2026-12-05T21:44:08.1806570Z ===== case ctl_p3a app=com.test.harness phase=3 =====
+2026-12-05T21:44:08.1924010Z com.test.harness: 10358
+2026-12-05T21:44:39.0127640Z + xcrun simctl terminate 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.test.harness
+2026-12-05T21:44:49.2384060Z ++ xcrun simctl get_app_container 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.test.harness data
+2026-12-05T21:44:52.6101760Z + DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C
+2026-12-05T21:44:52.6223620Z + echo DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C
+2026-12-05T21:44:52.6236720Z DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C
+2026-12-05T21:44:52.6238130Z + tee -a containers.txt
+2026-12-05T21:44:52.6343750Z + '[' -n /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C ']'
+2026-12-05T21:44:52.6459660Z + rm -rf docs_ctl_p3a
+2026-12-05T21:44:52.6591430Z + mkdir -p docs_ctl_p3a
+2026-12-05T21:44:52.6592000Z ----- ctl_p3a harness.log (tail) -----
+2026-12-05T21:44:52.6701990Z + cp -R /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C/Documents/. docs_ctl_p3a/
+2026-12-05T21:44:52.6704740Z === harness start pid=10358
+2026-12-05T21:44:52.6808050Z + echo '----- ctl_p3a harness.log (tail) -----'
+2026-12-05T21:44:52.6808440Z machine=arm64 release=24.6.0
+2026-12-05T21:44:52.6999910Z + tail -n 400 /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C/Documents/harness.log
+2026-12-05T21:44:52.7017730Z baseURL=https://api.fedex.com phase=3
+2026-12-05T21:44:52.7142860Z + echo '----- ctl_p3a files -----'
+2026-12-05T21:44:52.7143170Z HEARTBEAT 0 phase start
+2026-12-05T21:44:52.7143970Z + ls -la /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C/Documents
+2026-12-05T21:44:52.7246630Z + echo
+2026-12-05T21:44:52.7256450Z dlopen handle=0x0 err=dlopen(/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP, 0x000A): tried: '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file), '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (code signature invalid in <0340B6FD-A885-47D8-99DF-EBEFFF848368> '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (errno=1) sliceOffset=0x00000000, codeBlobOffset=0x000BF640, codeBlobSize=0x00009680), '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file)
+2026-12-05T21:44:52.7366580Z + run_case com.test.harness 3 ctl_p3b
+2026-12-05T21:44:52.7367420Z classes mon=0x0 ssd=0x0 rsa=0x0 mgr=0x0 snap=0x0 web=0x0 bmp=0x0 cpr=0x0 api=0x0
+2026-12-05T21:44:52.7470550Z + APPID=com.test.harness
+2026-12-05T21:44:52.7471400Z swz: nil class addPublicKey:error:
+2026-12-05T21:44:52.7578900Z + PHASE=3
+2026-12-05T21:44:52.7579490Z swz: nil class encryptData:withKeyRef:isSign:error:
+2026-12-05T21:44:52.7681600Z + TAG=ctl_p3b
+2026-12-05T21:44:52.7681880Z swz: nil class initializeKeys
+2026-12-05T21:44:52.7784760Z + echo '===== case ctl_p3b app=com.test.harness phase=3 ====='
+2026-12-05T21:44:52.7787120Z swz: nil class build:error:
+2026-12-05T21:44:52.7891020Z + SIMCTL_CHILD_NSUnbufferedIO=YES
+2026-12-05T21:44:52.7891550Z swz: nil class getSensorData
+2026-12-05T21:44:52.8044480Z + SIMCTL_CHILD_HARNESS_PHASE=3
+2026-12-05T21:44:52.8052200Z swz: nil class collectSensorData
+2026-12-05T21:44:52.8157060Z + SIMCTL_CHILD_HARNESS_BASE_URL=https://api.fedex.com
+2026-12-05T21:44:52.8158100Z swz: nil class buildSensorData
+2026-12-05T21:44:52.8260380Z + xcrun simctl launch --terminate-running-process 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.test.harness
+2026-12-05T21:44:52.8261230Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:44:52.8362790Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:44:52.8534840Z swz: nil class setSignal:
+2026-12-05T21:44:52.8636680Z swz: nil class setSignal:
+2026-12-05T21:44:52.8740630Z swz: nil class setBmpSignal:
+2026-12-05T21:44:52.8741670Z swz: nil class set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:
+2026-12-05T21:44:52.8743340Z swz: nil class set:andBmpServerSignal:
+2026-12-05T21:44:52.8745160Z swz: nil class configure:withBmpSignal:withCprJsUrl:withCprToken:
+2026-12-05T21:44:52.8846920Z swz: nil class initializeDSCManagerWithApp:bmpServerSideSignal:
+2026-12-05T21:44:52.8867050Z swz: nil class configureDscWithUrl:withBmpServerSideSignal:
+2026-12-05T21:44:52.8867750Z swz: nil class buildCprSignalDataWithCachedSignal:
+2026-12-05T21:44:52.8868230Z swz: nil class getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:
+2026-12-05T21:44:52.8868890Z swz: nil class getParamsWithBaseUrl:type:withCompletion:
+2026-12-05T21:44:52.8870620Z HEARTBEAT 1 A:getVersion
+2026-12-05T21:44:52.8871080Z getVersion = nil
+2026-12-05T21:44:52.8871470Z HEARTBEAT 2 B:initializeKeys
+2026-12-05T21:44:52.8871790Z secureSensorData = nil
+2026-12-05T21:44:52.8976380Z MEMHIT[rsa-b64] 0x1005b1d7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+2026-12-05T21:44:52.9091610Z -----END PUBLIC KEY-----
+2026-12-05T21:44:52.9192780Z 
+2026-12-05T21:44:52.9293970Z MEMHIT[rsa-b64] 0x1005b2a0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:44:52.9308830Z MEMHIT[rsa-b64] 0x16f84fb19 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:44:52.9309690Z 
+2026-12-05T21:44:52.9310010Z MEMSCAN[rsa-b64] 3 hits
+2026-12-05T21:44:52.9310520Z HEARTBEAT 3 C:configure
+2026-12-05T21:44:52.9310860Z configureSDK:https://api.fedex.com returned
+2026-12-05T21:44:52.9311440Z HEARTBEAT 4 D:pump
+2026-12-05T21:44:52.9311970Z ----- ctl_p3a files -----
+2026-12-05T21:44:52.9312270Z total 16
+2026-12-05T21:44:52.9312800Z drwxr-xr-x  5 runner  staff   160 Dec  5 21:44 .
+2026-12-05T21:44:52.9314040Z drwxr-xr-x@ 7 runner  staff   224 Dec  5 21:43 ..
+2026-12-05T21:44:52.9314610Z -rw-r--r--  1 runner  staff     0 Dec  5 21:44 crash.log
+2026-12-05T21:44:52.9315350Z -rw-r--r--  1 runner  staff  3230 Dec  5 21:44 harness.log
+2026-12-05T21:44:52.9315970Z -rw-r--r--@ 1 runner  staff   269 Dec  5 21:44 key.pem
+2026-12-05T21:44:52.9316220Z 
+2026-12-05T21:44:52.9316490Z ===== case ctl_p3b app=com.test.harness phase=3 =====
+2026-12-05T21:44:55.6194560Z com.test.harness: 11916
+2026-12-05T21:44:55.6196820Z + sleep 32
+2026-12-05T21:45:28.0845380Z + xcrun simctl terminate 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.test.harness
+2026-12-05T21:45:32.0616420Z ++ xcrun simctl get_app_container 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.test.harness data
+2026-12-05T21:45:34.4514850Z + DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C
+2026-12-05T21:45:34.4545430Z + echo DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C
+2026-12-05T21:45:34.4576440Z + tee -a containers.txt
+2026-12-05T21:45:34.4662150Z + '[' -n /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C ']'
+2026-12-05T21:45:34.4702390Z DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C
+2026-12-05T21:45:34.4750550Z + rm -rf docs_ctl_p3b
+2026-12-05T21:45:34.4751670Z + mkdir -p docs_ctl_p3b
+2026-12-05T21:45:34.5040870Z + cp -R /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C/Documents/. docs_ctl_p3b/
+2026-12-05T21:45:34.5168460Z + echo '----- ctl_p3b harness.log (tail) -----'
+2026-12-05T21:45:34.5168830Z ----- ctl_p3b harness.log (tail) -----
+2026-12-05T21:45:34.5179500Z + tail -n 400 /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C/Documents/harness.log
+2026-12-05T21:45:34.5270930Z + echo '----- ctl_p3b files -----'
+2026-12-05T21:45:34.5271450Z === harness start pid=10358
+2026-12-05T21:45:34.5277120Z + ls -la /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C/Documents
+2026-12-05T21:45:34.5277840Z machine=arm64 release=24.6.0
+2026-12-05T21:45:34.5283540Z baseURL=https://api.fedex.com phase=3
+2026-12-05T21:45:34.5284990Z HEARTBEAT 0 phase start
+2026-12-05T21:45:34.5298200Z dlopen handle=0x0 err=dlopen(/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP, 0x000A): tried: '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file), '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (code signature invalid in <0340B6FD-A885-47D8-99DF-EBEFFF848368> '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (errno=1) sliceOffset=0x00000000, codeBlobOffset=0x000BF640, codeBlobSize=0x00009680), '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file)
+2026-12-05T21:45:34.5357390Z classes mon=0x0 ssd=0x0 rsa=0x0 mgr=0x0 snap=0x0 web=0x0 bmp=0x0 cpr=0x0 api=0x0
+2026-12-05T21:45:34.5656860Z + echo
+2026-12-05T21:45:34.5657270Z swz: nil class addPublicKey:error:
+2026-12-05T21:45:34.5658150Z swz: nil class encryptData:withKeyRef:isSign:error:
+2026-12-05T21:45:34.5658630Z swz: nil class initializeKeys
+2026-12-05T21:45:34.5664910Z swz: nil class build:error:
+2026-12-05T21:45:34.5665370Z swz: nil class getSensorData
+2026-12-05T21:45:34.5665900Z swz: nil class collectSensorData
+2026-12-05T21:45:34.5666180Z swz: nil class buildSensorData
+2026-12-05T21:45:34.5667380Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:45:34.5668010Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:45:34.5668470Z swz: nil class setSignal:
+2026-12-05T21:45:34.5668950Z swz: nil class setSignal:
+2026-12-05T21:45:34.5669200Z swz: nil class setBmpSignal:
+2026-12-05T21:45:34.5673180Z swz: nil class set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:
+2026-12-05T21:45:34.5674660Z swz: nil class set:andBmpServerSignal:
+2026-12-05T21:45:34.5676720Z swz: nil class configure:withBmpSignal:withCprJsUrl:withCprToken:
+2026-12-05T21:45:34.5677930Z swz: nil class initializeDSCManagerWithApp:bmpServerSideSignal:
+2026-12-05T21:45:34.5681090Z swz: nil class configureDscWithUrl:withBmpServerSideSignal:
+2026-12-05T21:45:34.5681680Z swz: nil class buildCprSignalDataWithCachedSignal:
+2026-12-05T21:45:34.5682190Z swz: nil class getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:
+2026-12-05T21:45:34.5682800Z swz: nil class getParamsWithBaseUrl:type:withCompletion:
+2026-12-05T21:45:34.5683170Z HEARTBEAT 1 A:getVersion
+2026-12-05T21:45:34.5683570Z getVersion = nil
+2026-12-05T21:45:34.5683840Z HEARTBEAT 2 B:initializeKeys
+2026-12-05T21:45:34.5684660Z secureSensorData = nil
+2026-12-05T21:45:34.5685760Z MEMHIT[rsa-b64] 0x1005b1d7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+2026-12-05T21:45:34.5687270Z -----END PUBLIC KEY-----
+2026-12-05T21:45:34.5687400Z 
+2026-12-05T21:45:34.5687630Z MEMHIT[rsa-b64] 0x1005b2a0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:45:34.5688400Z MEMHIT[rsa-b64] 0x16f84fb19 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:45:34.5688700Z 
+2026-12-05T21:45:34.5688910Z MEMSCAN[rsa-b64] 3 hits
+2026-12-05T21:45:34.5689220Z HEARTBEAT 3 C:configure
+2026-12-05T21:45:34.5689710Z configureSDK:https://api.fedex.com returned
+2026-12-05T21:45:34.5690170Z HEARTBEAT 4 D:pump
+2026-12-05T21:45:34.5690590Z === harness start pid=11916
+2026-12-05T21:45:34.5690990Z machine=arm64 release=24.6.0
+2026-12-05T21:45:34.5691520Z baseURL=https://api.fedex.com phase=3
+2026-12-05T21:45:34.5692140Z HEARTBEAT 0 phase start
+2026-12-05T21:45:34.5693300Z + run_case com.test.harness 2 ctl_p2
+2026-12-05T21:45:34.5698810Z dlopen handle=0x0 err=dlopen(/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP, 0x000A): tried: '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file), '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (code signature invalid in <0340B6FD-A885-47D8-99DF-EBEFFF848368> '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (errno=1) sliceOffset=0x00000000, codeBlobOffset=0x000BF640, codeBlobSize=0x00009680), '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file)
+2026-12-05T21:45:34.5709670Z + APPID=com.test.harness
+2026-12-05T21:45:34.5913000Z classes mon=0x0 ssd=0x0 rsa=0x0 mgr=0x0 snap=0x0 web=0x0 bmp=0x0 cpr=0x0 api=0x0
+2026-12-05T21:45:34.5913880Z + PHASE=2
+2026-12-05T21:45:34.5916310Z + TAG=ctl_p2
+2026-12-05T21:45:34.5918160Z + echo '===== case ctl_p2 app=com.test.harness phase=2 ====='
+2026-12-05T21:45:34.5918960Z + SIMCTL_CHILD_NSUnbufferedIO=YES
+2026-12-05T21:45:34.5920940Z + SIMCTL_CHILD_HARNESS_PHASE=2
+2026-12-05T21:45:34.5921590Z + SIMCTL_CHILD_HARNESS_BASE_URL=https://api.fedex.com
+2026-12-05T21:45:34.5923060Z + xcrun simctl launch --terminate-running-process 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.test.harness
+2026-12-05T21:45:34.5924130Z swz: nil class addPublicKey:error:
+2026-12-05T21:45:34.5924520Z swz: nil class encryptData:withKeyRef:isSign:error:
+2026-12-05T21:45:34.5925140Z swz: nil class initializeKeys
+2026-12-05T21:45:34.5926240Z swz: nil class build:error:
+2026-12-05T21:45:34.5927110Z swz: nil class getSensorData
+2026-12-05T21:45:34.5927750Z swz: nil class collectSensorData
+2026-12-05T21:45:34.5928700Z swz: nil class buildSensorData
+2026-12-05T21:45:34.5929880Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:45:34.5930550Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:45:34.5931870Z swz: nil class setSignal:
+2026-12-05T21:45:34.5932320Z swz: nil class setSignal:
+2026-12-05T21:45:34.5932690Z swz: nil class setBmpSignal:
+2026-12-05T21:45:34.5933100Z swz: nil class set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:
+2026-12-05T21:45:34.5933700Z swz: nil class set:andBmpServerSignal:
+2026-12-05T21:45:34.5934050Z swz: nil class configure:withBmpSignal:withCprJsUrl:withCprToken:
+2026-12-05T21:45:34.5935790Z swz: nil class initializeDSCManagerWithApp:bmpServerSideSignal:
+2026-12-05T21:45:34.5936330Z swz: nil class configureDscWithUrl:withBmpServerSideSignal:
+2026-12-05T21:45:34.5937340Z swz: nil class buildCprSignalDataWithCachedSignal:
+2026-12-05T21:45:34.5938230Z swz: nil class getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:
+2026-12-05T21:45:34.5938850Z swz: nil class getParamsWithBaseUrl:type:withCompletion:
+2026-12-05T21:45:34.5939440Z HEARTBEAT 1 A:getVersion
+2026-12-05T21:45:34.5939700Z getVersion = nil
+2026-12-05T21:45:34.5980070Z HEARTBEAT 2 B:initializeKeys
+2026-12-05T21:45:34.7888750Z secureSensorData = nil
+2026-12-05T21:45:34.7892970Z MEMHIT[rsa-b64] 0x102fd5d7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+2026-12-05T21:45:34.7898630Z -----END PUBLIC KEY-----
+2026-12-05T21:45:34.7899020Z 
+2026-12-05T21:45:34.7899290Z MEMHIT[rsa-b64] 0x102fd6a0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:45:34.7903910Z MEMHIT[rsa-b64] 0x16ce2bb19 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:45:34.7904380Z 
+2026-12-05T21:45:34.7904610Z MEMSCAN[rsa-b64] 3 hits
+2026-12-05T21:45:34.7904890Z HEARTBEAT 3 C:configure
+2026-12-05T21:45:34.7905360Z configureSDK:https://api.fedex.com returned
+2026-12-05T21:45:34.7905670Z HEARTBEAT 4 D:pump
+2026-12-05T21:45:34.7907640Z ----- ctl_p3b files -----
+2026-12-05T21:45:34.8142070Z total 24
+2026-12-05T21:45:34.8142820Z drwxr-xr-x  5 runner  staff   160 Dec  5 21:44 .
+2026-12-05T21:45:34.8147100Z drwxr-xr-x@ 7 runner  staff   224 Dec  5 21:43 ..
+2026-12-05T21:45:34.8147690Z -rw-r--r--  1 runner  staff     0 Dec  5 21:44 crash.log
+2026-12-05T21:45:34.8148190Z -rw-r--r--  1 runner  staff  6460 Dec  5 21:45 harness.log
+2026-12-05T21:45:34.8149190Z -rw-r--r--@ 1 runner  staff   269 Dec  5 21:44 key.pem
+2026-12-05T21:45:34.8149400Z 
+2026-12-05T21:45:34.8149530Z ===== case ctl_p2 app=com.test.harness phase=2 =====
+2026-12-05T21:45:36.6058440Z + sleep 32
+2026-12-05T21:45:36.6081810Z com.test.harness: 13169
+2026-12-05T21:46:08.8227640Z + xcrun simctl terminate 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.test.harness
+2026-12-05T21:46:14.1729970Z An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+2026-12-05T21:46:14.1735630Z Simulator device failed to terminate com.test.harness.
+2026-12-05T21:46:14.1750380Z found nothing to terminate
+2026-12-05T21:46:14.1752860Z Underlying error (domain=NSPOSIXErrorDomain, code=3):
+2026-12-05T21:46:14.1761590Z 	The request to terminate "com.test.harness" failed. found nothing to terminate
+2026-12-05T21:46:14.1802770Z 	found nothing to terminate
+2026-12-05T21:46:14.1803510Z + true
+2026-12-05T21:46:14.1808270Z ++ xcrun simctl get_app_container 2291018F-2A69-450B-A0F9-63E10F0F76F2 com.test.harness data
+2026-12-05T21:46:15.2868650Z + DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C
+2026-12-05T21:46:15.2897060Z + echo DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C
+2026-12-05T21:46:15.2902780Z + tee -a containers.txt
+2026-12-05T21:46:15.2988900Z DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C
+2026-12-05T21:46:15.2993300Z + '[' -n /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C ']'
+2026-12-05T21:46:15.2998300Z + rm -rf docs_ctl_p2
+2026-12-05T21:46:15.3073490Z + mkdir -p docs_ctl_p2
+2026-12-05T21:46:15.3158550Z + cp -R /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C/Documents/. docs_ctl_p2/
+2026-12-05T21:46:15.3269370Z + echo '----- ctl_p2 harness.log (tail) -----'
+2026-12-05T21:46:15.3269970Z ----- ctl_p2 harness.log (tail) -----
+2026-12-05T21:46:15.3279570Z + tail -n 400 /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C/Documents/harness.log
+2026-12-05T21:46:15.3317840Z + echo '----- ctl_p2 files -----'
+2026-12-05T21:46:15.3318240Z === harness start pid=10358
+2026-12-05T21:46:15.3322780Z + ls -la /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Data/Application/C9C718D1-88DA-4B76-BDCC-4D4F8BC28C5C/Documents
+2026-12-05T21:46:15.3323750Z machine=arm64 release=24.6.0
+2026-12-05T21:46:15.3327160Z baseURL=https://api.fedex.com phase=3
+2026-12-05T21:46:15.3328550Z HEARTBEAT 0 phase start
+2026-12-05T21:46:15.3339580Z dlopen handle=0x0 err=dlopen(/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP, 0x000A): tried: '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file), '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (code signature invalid in <0340B6FD-A885-47D8-99DF-EBEFFF848368> '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (errno=1) sliceOffset=0x00000000, codeBlobOffset=0x000BF640, codeBlobSize=0x00009680), '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file)
+2026-12-05T21:46:15.3351570Z classes mon=0x0 ssd=0x0 rsa=0x0 mgr=0x0 snap=0x0 web=0x0 bmp=0x0 cpr=0x0 api=0x0
+2026-12-05T21:46:15.3352250Z swz: nil class addPublicKey:error:
+2026-12-05T21:46:15.3352570Z swz: nil class encryptData:withKeyRef:isSign:error:
+2026-12-05T21:46:15.3352960Z swz: nil class initializeKeys
+2026-12-05T21:46:15.3353490Z swz: nil class build:error:
+2026-12-05T21:46:15.3353830Z swz: nil class getSensorData
+2026-12-05T21:46:15.3354260Z swz: nil class collectSensorData
+2026-12-05T21:46:15.3354890Z swz: nil class buildSensorData
+2026-12-05T21:46:15.3360180Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:46:15.3361220Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:46:15.3361830Z swz: nil class setSignal:
+2026-12-05T21:46:15.3362070Z swz: nil class setSignal:
+2026-12-05T21:46:15.3362690Z swz: nil class setBmpSignal:
+2026-12-05T21:46:15.3363530Z swz: nil class set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:
+2026-12-05T21:46:15.3364040Z swz: nil class set:andBmpServerSignal:
+2026-12-05T21:46:15.3364470Z swz: nil class configure:withBmpSignal:withCprJsUrl:withCprToken:
+2026-12-05T21:46:15.3365030Z swz: nil class initializeDSCManagerWithApp:bmpServerSideSignal:
+2026-12-05T21:46:15.3365590Z swz: nil class configureDscWithUrl:withBmpServerSideSignal:
+2026-12-05T21:46:15.3365970Z swz: nil class buildCprSignalDataWithCachedSignal:
+2026-12-05T21:46:15.3366490Z swz: nil class getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:
+2026-12-05T21:46:15.3367030Z swz: nil class getParamsWithBaseUrl:type:withCompletion:
+2026-12-05T21:46:15.3367400Z HEARTBEAT 1 A:getVersion
+2026-12-05T21:46:15.3367760Z getVersion = nil
+2026-12-05T21:46:15.3367970Z HEARTBEAT 2 B:initializeKeys
+2026-12-05T21:46:15.3368340Z secureSensorData = nil
+2026-12-05T21:46:15.3369360Z MEMHIT[rsa-b64] 0x1005b1d7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+2026-12-05T21:46:15.3370620Z -----END PUBLIC KEY-----
+2026-12-05T21:46:15.3370810Z 
+2026-12-05T21:46:15.3370970Z MEMHIT[rsa-b64] 0x1005b2a0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:46:15.3371710Z MEMHIT[rsa-b64] 0x16f84fb19 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:46:15.3372260Z 
+2026-12-05T21:46:15.3372560Z MEMSCAN[rsa-b64] 3 hits
+2026-12-05T21:46:15.3372790Z HEARTBEAT 3 C:configure
+2026-12-05T21:46:15.3373210Z configureSDK:https://api.fedex.com returned
+2026-12-05T21:46:15.3373580Z HEARTBEAT 4 D:pump
+2026-12-05T21:46:15.3373920Z === harness start pid=11916
+2026-12-05T21:46:15.3374300Z machine=arm64 release=24.6.0
+2026-12-05T21:46:15.3374690Z baseURL=https://api.fedex.com phase=3
+2026-12-05T21:46:15.3375020Z HEARTBEAT 0 phase start
+2026-12-05T21:46:15.3380610Z dlopen handle=0x0 err=dlopen(/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP, 0x000A): tried: '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file), '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (code signature invalid in <0340B6FD-A885-47D8-99DF-EBEFFF848368> '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (errno=1) sliceOffset=0x00000000, codeBlobOffset=0x000BF640, codeBlobSize=0x00009680), '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file)
+2026-12-05T21:46:15.3387250Z classes mon=0x0 ssd=0x0 rsa=0x0 mgr=0x0 snap=0x0 web=0x0 bmp=0x0 cpr=0x0 api=0x0
+2026-12-05T21:46:15.3387690Z swz: nil class addPublicKey:error:
+2026-12-05T21:46:15.3388010Z swz: nil class encryptData:withKeyRef:isSign:error:
+2026-12-05T21:46:15.3388690Z swz: nil class initializeKeys
+2026-12-05T21:46:15.3389010Z swz: nil class build:error:
+2026-12-05T21:46:15.3389380Z swz: nil class getSensorData
+2026-12-05T21:46:15.3389650Z swz: nil class collectSensorData
+2026-12-05T21:46:15.3389960Z swz: nil class buildSensorData
+2026-12-05T21:46:15.3390530Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:46:15.3391040Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:46:15.3391550Z swz: nil class setSignal:
+2026-12-05T21:46:15.3392470Z swz: nil class setSignal:
+2026-12-05T21:46:15.3393030Z swz: nil class setBmpSignal:
+2026-12-05T21:46:15.3393440Z swz: nil class set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:
+2026-12-05T21:46:15.3394500Z swz: nil class set:andBmpServerSignal:
+2026-12-05T21:46:15.3395200Z swz: nil class configure:withBmpSignal:withCprJsUrl:withCprToken:
+2026-12-05T21:46:15.3396280Z swz: nil class initializeDSCManagerWithApp:bmpServerSideSignal:
+2026-12-05T21:46:15.3396870Z swz: nil class configureDscWithUrl:withBmpServerSideSignal:
+2026-12-05T21:46:15.3397430Z swz: nil class buildCprSignalDataWithCachedSignal:
+2026-12-05T21:46:15.3397970Z swz: nil class getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:
+2026-12-05T21:46:15.3399850Z swz: nil class getParamsWithBaseUrl:type:withCompletion:
+2026-12-05T21:46:15.3401110Z HEARTBEAT 1 A:getVersion
+2026-12-05T21:46:15.3401870Z getVersion = nil
+2026-12-05T21:46:15.3402730Z HEARTBEAT 2 B:initializeKeys
+2026-12-05T21:46:15.3403930Z secureSensorData = nil
+2026-12-05T21:46:15.3405260Z MEMHIT[rsa-b64] 0x102fd5d7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+2026-12-05T21:46:15.3406850Z -----END PUBLIC KEY-----
+2026-12-05T21:46:15.3407220Z 
+2026-12-05T21:46:15.3407540Z MEMHIT[rsa-b64] 0x102fd6a0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:46:15.3408560Z MEMHIT[rsa-b64] 0x16ce2bb19 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:46:15.3409020Z 
+2026-12-05T21:46:15.3409260Z MEMSCAN[rsa-b64] 3 hits
+2026-12-05T21:46:15.3409610Z HEARTBEAT 3 C:configure
+2026-12-05T21:46:15.3410180Z configureSDK:https://api.fedex.com returned
+2026-12-05T21:46:15.3410540Z HEARTBEAT 4 D:pump
+2026-12-05T21:46:15.3410970Z === harness start pid=13169
+2026-12-05T21:46:15.3411280Z machine=arm64 release=24.6.0
+2026-12-05T21:46:15.3411750Z baseURL=https://api.fedex.com phase=2
+2026-12-05T21:46:15.3412140Z HEARTBEAT 0 phase start
+2026-12-05T21:46:15.3416810Z dlopen handle=0x0 err=dlopen(/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP, 0x000A): tried: '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file), '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (code signature invalid in <0340B6FD-A885-47D8-99DF-EBEFFF848368> '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (errno=1) sliceOffset=0x00000000, codeBlobOffset=0x000BF640, codeBlobSize=0x00009680), '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file)
+2026-12-05T21:46:15.3423200Z classes mon=0x0 ssd=0x0 rsa=0x0 mgr=0x0 snap=0x0 web=0x0 bmp=0x0 cpr=0x0 api=0x0
+2026-12-05T21:46:15.3424190Z swz: nil class addPublicKey:error:
+2026-12-05T21:46:15.3424530Z swz: nil class encryptData:withKeyRef:isSign:error:
+2026-12-05T21:46:15.3426050Z swz: nil class initializeKeys
+2026-12-05T21:46:15.3426350Z swz: nil class build:error:
+2026-12-05T21:46:15.3426760Z swz: nil class getSensorData
+2026-12-05T21:46:15.3427070Z swz: nil class collectSensorData
+2026-12-05T21:46:15.3427510Z swz: nil class buildSensorData
+2026-12-05T21:46:15.3427880Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:46:15.3432210Z swz: nil class userContentController:didReceiveScriptMessage:
+2026-12-05T21:46:15.3432680Z swz: nil class setSignal:
+2026-12-05T21:46:15.3433040Z swz: nil class setSignal:
+2026-12-05T21:46:15.3436280Z swz: nil class setBmpSignal:
+2026-12-05T21:46:15.3436660Z swz: nil class set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:
+2026-12-05T21:46:15.3437650Z swz: nil class set:andBmpServerSignal:
+2026-12-05T21:46:15.3438060Z swz: nil class configure:withBmpSignal:withCprJsUrl:withCprToken:
+2026-12-05T21:46:15.3438720Z swz: nil class initializeDSCManagerWithApp:bmpServerSideSignal:
+2026-12-05T21:46:15.3439230Z swz: nil class configureDscWithUrl:withBmpServerSideSignal:
+2026-12-05T21:46:15.3440000Z swz: nil class buildCprSignalDataWithCachedSignal:
+2026-12-05T21:46:15.3440820Z swz: nil class getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:
+2026-12-05T21:46:15.3441560Z swz: nil class getParamsWithBaseUrl:type:withCompletion:
+2026-12-05T21:46:15.3442370Z HEARTBEAT 1 A:getVersion
+2026-12-05T21:46:15.3442590Z getVersion = nil
+2026-12-05T21:46:15.3442900Z HEARTBEAT 2 B:initializeKeys
+2026-12-05T21:46:15.3443210Z secureSensorData = nil
+2026-12-05T21:46:15.3445320Z MEMHIT[rsa-b64] 0x104ae1d7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+2026-12-05T21:46:15.3446570Z -----END PUBLIC KEY-----
+2026-12-05T21:46:15.3446750Z 
+2026-12-05T21:46:15.3447760Z MEMHIT[rsa-b64] 0x104ae2a0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:46:15.3448930Z MEMHIT[rsa-b64] 0x16b31fb19 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+2026-12-05T21:46:15.3449200Z 
+2026-12-05T21:46:15.3449460Z MEMSCAN[rsa-b64] 3 hits
+2026-12-05T21:46:15.3449880Z HEARTBEAT 3 phase done
+2026-12-05T21:46:15.3450230Z === harness done phase=2 ===
+2026-12-05T21:46:15.3450670Z ----- ctl_p2 files -----
+2026-12-05T21:46:15.3452970Z + echo
+2026-12-05T21:46:15.3453240Z total 32
+2026-12-05T21:46:15.3453970Z drwxr-xr-x  5 runner  staff   160 Dec  5 21:45 .
+2026-12-05T21:46:15.3454430Z drwxr-xr-x@ 7 runner  staff   224 Dec  5 21:43 ..
+2026-12-05T21:46:15.3455040Z -rw-r--r--  1 runner  staff     0 Dec  5 21:44 crash.log
+2026-12-05T21:46:15.3455440Z -rw-r--r--  1 runner  staff  9655 Dec  5 21:46 harness.log
+2026-12-05T21:46:15.3458710Z + echo '===== crash reports ====='
+2026-12-05T21:46:15.3459300Z -rw-r--r--@ 1 runner  staff   269 Dec  5 21:45 key.pem
+2026-12-05T21:46:15.3462140Z 
+2026-12-05T21:46:15.3464470Z ===== crash reports =====
+2026-12-05T21:46:15.3465730Z + head
+2026-12-05T21:46:15.3469430Z + find /Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Library/Logs -name '*.ips'
+2026-12-05T21:46:15.4479020Z ##[group]Run actions/upload-artifact@v4
+2026-12-05T21:46:15.4479700Z with:
+2026-12-05T21:46:15.4480020Z   name: harness-output
+2026-12-05T21:46:15.4480310Z   path: docs_*/
+udid.txt
+containers.txt
+
+2026-12-05T21:46:15.4481090Z   if-no-files-found: ignore
+2026-12-05T21:46:15.4481530Z   compression-level: 6
+2026-12-05T21:46:15.4481790Z   overwrite: false
+2026-12-05T21:46:15.4482140Z   include-hidden-files: false
+2026-12-05T21:46:15.4482420Z ##[endgroup]
+2026-12-05T21:46:16.9322450Z (node:15356) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T21:46:16.9324240Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T21:46:16.9750930Z With the provided path, there will be 24 files uploaded
+2026-12-05T21:46:16.9752260Z Artifact name is valid!
+2026-12-05T21:46:16.9752850Z Root directory input is valid!
+2026-12-05T21:46:17.2259150Z Beginning upload of artifact content to blob storage
+2026-12-05T21:46:17.3548650Z (node:15356) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T21:46:17.4023520Z Uploaded bytes 24192
+2026-12-05T21:46:17.4282170Z Finished uploading artifact content to blob storage!
+2026-12-05T21:46:17.4289850Z SHA256 digest of uploaded artifact zip is c71110094edea7cca0f79f27991723747150179ec7a55b57106c05ecd315c858
+2026-12-05T21:46:17.4291860Z Finalizing artifact upload
+2026-12-05T21:46:17.7598560Z Artifact harness-output.zip successfully finalized. Artifact ID 15955330219
+2026-12-05T21:46:17.7600400Z Artifact harness-output has been successfully uploaded! Final size is 24192 bytes. Artifact ID is 15955330219
+2026-12-05T21:46:17.7619840Z Artifact download URL: https://github.com/megonine/sim-harness/actions/runs/47572389605/artifacts/15955330219
+2026-12-05T21:46:17.8453460Z Post job cleanup.
+2026-12-05T21:46:18.0484220Z [command]/opt/homebrew/bin/git version
+2026-12-05T21:46:18.1231410Z git version 2.56.1
+2026-12-05T21:46:18.1566570Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/aab5d009-8c7c-4148-a270-68c32fe179ee/.gitconfig'
+2026-12-05T21:46:18.1567630Z Temporarily overriding HOME='/Users/runner/work/_temp/aab5d009-8c7c-4148-a270-68c32fe179ee' before making global git config changes
+2026-12-05T21:46:18.1568550Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T21:46:18.1674550Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/sim-harness/sim-harness
+2026-12-05T21:46:18.1907730Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T21:46:18.2047400Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T21:46:18.6114110Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T21:46:18.6194420Z http.https://github.com/.extraheader
+2026-12-05T21:46:18.6213800Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T21:46:18.6491000Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T21:46:19.0362680Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T21:46:19.0479700Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T21:46:19.3284780Z Cleaning up orphan processes
+2026-12-05T21:46:36.1557910Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
