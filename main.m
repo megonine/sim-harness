@@ -1,5 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+#import <WebKit/WebKit.h>
+#import <Security/Security.h>
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <dlfcn.h>
@@ -12,14 +14,12 @@
 #import <sys/utsname.h>
 
 /* ------------------------------------------------------------------ logging
- * NOTE: this file is compiled MRC (no ARC). Anything retained beyond the
- * current autorelease pool MUST be explicitly retained/copied; the previous
- * harness version crashed in a dangling NSString path. Logging itself is
- * plain C + write(2) so it cannot fail on Foundation objects.
- */
+ * MRC: everything that outlives the pool must be retained.
+ * Logging is plain C + write(2) so it cannot crash on Foundation objects. */
 static int gLogFd = -1;
 static int gCrashFd = -1;
 static char gLogPath[1024];
+static char gDocsPath[1024];
 
 static void clogf(const char *fmt, ...) {
     char buf[4096];
@@ -36,11 +36,44 @@ static void clogf(const char *fmt, ...) {
 static void clogs(NSString *s) {
     if (!s) { clogf("(nil)\n"); return; }
     const char *c = [s UTF8String];
-    if (!c) { clogf("(unconvertible NSString)\n"); return; }
+    if (!c) { clogf("(unconvertible)\n"); return; }
     size_t len = strlen(c);
-    if (len > 8000) len = 8000;
+    if (len > 12000) len = 12000;
     if (gLogFd >= 0) write(gLogFd, c, len);
     if (gLogFd >= 0) write(gLogFd, "\n", 1);
+}
+
+static void logDict(NSString *tag, NSDictionary *dict) {
+    clogf("DEFAULTS[%s] count=%lu\n", [tag UTF8String], (unsigned long)[dict count]);
+    NSArray *keys = [dict allKeys];
+    keys = [keys sortedArrayUsingSelector:@selector(compare:)];
+    for (id k in keys) {
+        NSString *ks = [k description];
+        NSString *kl = [ks lowercaseString];
+        if (!([kl rangeOfString:@"akamai"].location != NSNotFound ||
+              [kl rangeOfString:@"botman"].location != NSNotFound ||
+              [kl rangeOfString:@"bap"].location != NSNotFound ||
+              [kl rangeOfString:@"cpr"].location != NSNotFound ||
+              [kl rangeOfString:@"signal"].location != NSNotFound ||
+              [kl rangeOfString:@"sensor"].location != NSNotFound ||
+              [kl rangeOfString:@"twv"].location != NSNotFound ||
+              [kl rangeOfString:@"pow"].location != NSNotFound ||
+              [kl rangeOfString:@"device"].location != NSNotFound)) continue;
+        id v = [dict objectForKey:k];
+        NSString *vs = [v description];
+        if ([vs length] > 1200) vs = [vs substringToIndex:1200];
+        clogf("  %s = ", [ks UTF8String]);
+        clogs(vs);
+    }
+}
+
+static void dumpDefaults(void) {
+    logDict(@"standard", [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]);
+    for (NSString *suite in @[@"com.akamai.botman.defaults", @"com.akamai.bap",
+                              @"com.akamai.botman", @"com.fedex.mobile.home"]) {
+        NSUserDefaults *u = [[NSUserDefaults alloc] initWithSuiteName:suite];
+        if (u) { logDict(suite, [u dictionaryRepresentation]); [u release]; }
+    }
 }
 
 static void crash_handler(int sig) {
@@ -55,92 +88,314 @@ static void crash_handler(int sig) {
     _exit(128 + sig);
 }
 
-static void install_crash_handlers(const char *dir) {
-    char crashPath[1200];
-    snprintf(crashPath, sizeof(crashPath), "%s/crash.log", dir);
-    gCrashFd = open(crashPath, O_WRONLY | O_CREAT | O_APPEND, 0644);
+static void install_crash_handlers(void) {
+    char p[1200];
+    snprintf(p, sizeof(p), "%s/crash.log", gDocsPath);
+    gCrashFd = open(p, O_WRONLY | O_CREAT | O_APPEND, 0644);
     for (int sig = 0; sig < 32; sig++) {
         if (sig == SIGKILL || sig == SIGSTOP || sig == SIGCONT) continue;
         signal(sig, crash_handler);
     }
 }
 
-/* ------------------------------------------------------------------ hooks */
+/* The FedEx iOS RSA public key (extracted from AkamaiBAP __cstring). */
+static const char *kKeyPEM =
+    "-----BEGIN PUBLIC KEY-----\n"
+    "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8N"
+    "A8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxv"
+    "JipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyiju"
+    "t8Hm01jh5KWbPbdOcwIDAQAB\n"
+    "-----END PUBLIC KEY-----\n";
+
+/* ------------------------------------------------------------- sample files */
+static int gBuildN = 0;
+static int gSensorN = 0;
+
+static void saveSample(NSString *tag, NSString *text) {
+    if (!text) return;
+    char p[1300];
+    snprintf(p, sizeof(p), "%s/%s", gDocsPath, [tag UTF8String]);
+    NSError *err = nil;
+    if (![text writeToFile:[NSString stringWithUTF8String:p] atomically:YES
+                  encoding:NSUTF8StringEncoding error:&err]) {
+        clogf("sample save failed %s: %s\n", [tag UTF8String], [[err description] UTF8String]);
+    } else {
+        clogf("sample saved %s len=%lu\n", [tag UTF8String], (unsigned long)[text length]);
+    }
+}
+
+/* ------------------------------------------------------------------- hooks */
 static IMP gOrigAddPublicKey = NULL;
 static IMP gOrigInitializeKeys = NULL;
 static IMP gOrigBuild = NULL;
 static IMP gOrigGetSensorData = NULL;
+static IMP gOrigCollect = NULL;
+static IMP gOrigBuildSensor = NULL;
+static IMP gOrigBMPMsg = NULL, gOrigCPRMsg = NULL;
+static IMP gOrigBMPSetSignal = NULL, gOrigCPRSetSignal = NULL;
+static IMP gOrigBMPSetBmp = NULL;
+static IMP gOrigSnapSet5 = NULL, gOrigSnapSet2 = NULL;
+static IMP gOrigWebviewConfigure = NULL;
+static IMP gOrigMgrInitDSC = NULL, gOrigMgrCfgDSC = NULL;
+static IMP gOrigMgrCpr = NULL;
+static IMP gOrigApiInfo = NULL, gOrigApiParams = NULL;
+
+
+static IMP gOrigEncryptKey = NULL;
+static id hooked_encryptKey(id self, SEL _cmd, id data, void *key, BOOL isSign, NSError **err) {
+    clogf("HOOK +[CYFRSACrypt encryptData:withKeyRef:isSign:%d,error:] dataLen=%lu key=%p\n",
+          isSign, (unsigned long)([data respondsToSelector:@selector(length)] ? [data length] : 0), key);
+    id r = ((id (*)(id, SEL, id, void *, BOOL, NSError **))gOrigEncryptKey)(self, _cmd, data, key, isSign, err);
+    dumpObjC(r, "encryptData result"); dumpObjC((err && *err) ? (id)*err : nil, "encryptData err");
+    if ([r respondsToSelector:@selector(length)]) clogf("HOOK encryptData resultLen=%lu\n", (unsigned long)[r length]);
+    return r;
+}
 
 static void dumpObjC(id arg, const char *tag) {
     if (!arg) { clogf("%s = nil\n", tag); return; }
-    clogf("%s class=%s\n", tag, object_getClassName(arg));
     @try {
         if ([arg isKindOfClass:[NSData class]]) {
             NSData *d = (NSData *)arg;
-            clogf("%s data length=%lu\n", tag, (unsigned long)[d length]);
-            const uint8_t *b = (const uint8_t *)[d bytes];
-            NSUInteger n = [d length];
-            if (n > 768) n = 768;
-            char hex[1600];
-            int p = 0;
-            for (NSUInteger i = 0; i < n && p < (int)sizeof(hex) - 3; i++) p += snprintf(hex + p, sizeof(hex) - p, "%02x", b[i]);
-            clogf("%s hex=%s\n", tag, hex);
+            clogf("%s NSData len=%lu\n", tag, (unsigned long)[d length]);
             NSString *s = [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding];
             if (s) { clogf("%s ascii=", tag); clogs(s); [s release]; }
         } else if ([arg isKindOfClass:[NSString class]]) {
-            clogf("%s string len=%lu value=", tag, (unsigned long)[(NSString *)arg length]);
+            clogf("%s NSString len=%lu value=", tag, (unsigned long)[(NSString *)arg length]);
             clogs((NSString *)arg);
         } else {
-            clogf("%s desc=", tag);
+            clogf("%s class=%s desc=", tag, object_getClassName(arg));
             clogs([arg description]);
         }
-    } @catch (NSException *e) { clogf("%s dump exception %s: %s\n", tag, [[e name] UTF8String], [[e reason] UTF8String]); }
+    } @catch (NSException *e) {
+        clogf("%s dump exception %s\n", tag, [[e reason] UTF8String]);
+    }
+}
+
+/* ---- RSA key construction from the PEM, bypassing the keychain -------- */
+static NSData *pkcs1FromDER(NSData *der) {
+    const uint8_t *p = (const uint8_t *)[der bytes];
+    NSUInteger n = [der length];
+    if (n < 30) return nil;
+    if (p[0] != 0x30) return nil;
+    /* SubjectPublicKeyInfo for a 1024-bit key:
+       30 81 9F 30 0D 06 09 2A 86 48 86 F7 0D 01 01 01 05 00 03 81 8D 00
+       then the PKCS#1 RSAPublicKey (30 81 89 02 81 81 ...) */
+    if (n > 140 && p[0] == 0x30 && p[1] == 0x81 && p[2] == 0x9F && p[22] == 0x30)
+        return [der subdataWithRange:NSMakeRange(22, n - 22)];
+    /* generic: locate the BIT STRING (03 .. 00) and take what follows */
+    for (NSUInteger i = 0; i + 2 < n; i++) {
+        if (p[i] == 0x03 && (p[i + 1] == 0x81 || p[i + 1] == 0x82) && p[i + 2] == 0x00) {
+            NSUInteger off = i + 3;
+            while (off < n && p[off] != 0x30) off++;
+            if (off + 4 < n && p[off] == 0x30) return [der subdataWithRange:NSMakeRange(off, n - off)];
+        }
+    }
+    if (n >= 140 && p[0] == 0x30) return der;
+    return nil;
+}
+
+static SecKeyRef buildPublicKeyFromString(NSString *pem) {
+    NSString *s = pem;
+    s = [s stringByReplacingOccurrencesOfString:@"-----BEGIN PUBLIC KEY-----" withString:@""];
+    s = [s stringByReplacingOccurrencesOfString:@"-----END PUBLIC KEY-----" withString:@""];
+    s = [s stringByReplacingOccurrencesOfString:@"-----BEGIN RSA PUBLIC KEY-----" withString:@""];
+    s = [s stringByReplacingOccurrencesOfString:@"-----END RSA PUBLIC KEY-----" withString:@""];
+    s = [s stringByReplacingOccurrencesOfString:@" " withString:@""];
+    s = [s stringByReplacingOccurrencesOfString:@"\n" withString:@""];
+    s = [s stringByReplacingOccurrencesOfString:@"\r" withString:@""];
+    s = [s stringByReplacingOccurrencesOfString:@"\t" withString:@""];
+    NSData *b64 = [s dataUsingEncoding:NSUTF8StringEncoding];
+    NSData *der = [[[NSData alloc] initWithBase64EncodedData:b64 options:0] autorelease];
+    if (!der) { clogf("key: base64 decode failed\n"); return NULL; }
+    NSData *pkcs1 = pkcs1FromDER(der);
+    if (!pkcs1) pkcs1 = der;
+    clogf("key: der=%lu pkcs1=%lu\n", (unsigned long)[der length], (unsigned long)[pkcs1 length]);
+    NSDictionary *attrs = [NSDictionary dictionaryWithObjectsAndKeys:
+        (id)kSecAttrKeyTypeRSA, (id)kSecAttrKeyType,
+        (id)kSecAttrKeyClassPublic, (id)kSecAttrKeyClass,
+        [NSNumber numberWithInt:1024], (id)kSecAttrKeySizeInBits, nil];
+    CFErrorRef cfErr = NULL;
+    SecKeyRef key = SecKeyCreateWithData((CFDataRef)pkcs1, (CFDictionaryRef)attrs, &cfErr);
+    if (!key) {
+        clogf("key: SecKeyCreateWithData(pkcs1) failed\n");
+        CFErrorRef e2 = NULL;
+        key = SecKeyCreateWithData((CFDataRef)der, (CFDictionaryRef)attrs, &e2);
+        if (!key) clogf("key: SecKeyCreateWithData(spki) failed too\n");
+    }
+    if (key) clogf("key: SecKeyCreateWithData OK key=%p block=%lu\n", key, (unsigned long)SecKeyGetBlockSize(key));
+    return key;
 }
 
 static id hooked_addPublicKey(id self, SEL _cmd, id arg, NSError **err) {
-    clogf("HOOK +[CYFRSACrypt addPublicKey:error:]\n");
-    dumpObjC(arg, "addPublicKey arg");
+    clogf("HOOK +[CYFRSACrypt addPublicKey:error:] argclass=%s\n", object_getClassName(arg));
+    if ([arg isKindOfClass:[NSString class]]) {
+        SecKeyRef k = buildPublicKeyFromString((NSString *)arg);
+        if (k) {
+            clogf("HOOK addPublicKey -> our SecKey %p (keychain bypass)\n", k);
+            return (id)k;
+        }
+    }
     id r = ((id (*)(id, SEL, id, NSError **))gOrigAddPublicKey)(self, _cmd, arg, err);
-    clogf("HOOK addPublicKey returned %p\n", r);
-    dumpObjC(r, "addPublicKey result");
+    clogf("HOOK addPublicKey fallback -> %p\n", r); dumpObjC((err && *err) ? (id)*err : nil, "addPublicKey err");
     return r;
 }
+
 static void hooked_initializeKeys(id self, SEL _cmd) {
     clogf("HOOK -[CYFSecureSensorData initializeKeys] enter\n");
     ((void (*)(id, SEL))gOrigInitializeKeys)(self, _cmd);
     clogf("HOOK initializeKeys exit\n");
 }
+
 static id hooked_build(id self, SEL _cmd, id arg, NSError **err) {
-    clogf("HOOK -[CYFSecureSensorData build:error:]\n");
+    clogf("HOOK -[CYFSecureSensorData build:error:] enter\n");
     dumpObjC(arg, "build arg");
+    if ([arg isKindOfClass:[NSString class]]) {
+        char tag[64];
+        snprintf(tag, sizeof(tag), "build_%03d.txt", ++gBuildN);
+        saveSample([NSString stringWithUTF8String:tag], (NSString *)arg);
+    }
     id r = ((id (*)(id, SEL, id, NSError **))gOrigBuild)(self, _cmd, arg, err);
     dumpObjC(r, "build result");
+    if ([r isKindOfClass:[NSString class]]) {
+        char tag[64];
+        snprintf(tag, sizeof(tag), "encrypted_%03d.txt", gBuildN);
+        saveSample([NSString stringWithUTF8String:tag], (NSString *)r);
+    }
     return r;
 }
+
 static id hooked_getSensorData(id self, SEL _cmd) {
     clogf("HOOK +[CYFMonitor getSensorData]\n");
     id r = ((id (*)(id, SEL))gOrigGetSensorData)(self, _cmd);
     dumpObjC(r, "getSensorData result");
+    if ([r isKindOfClass:[NSString class]]) {
+        char tag[64];
+        snprintf(tag, sizeof(tag), "sensor_%03d.txt", ++gSensorN);
+        saveSample([NSString stringWithUTF8String:tag], (NSString *)r);
+    }
     return r;
 }
 
-static void swizzleClass(Class c, const char *sel, IMP *orig, IMP repl) {
-    if (!c) { clogf("swizzle: nil class for +%s\n", sel); return; }
-    Method m = class_getClassMethod(c, sel_registerName(sel));
-    if (!m) { clogf("swizzle: missing +%s\n", sel); return; }
-    *orig = method_setImplementation(m, repl);
-    clogf("swizzle +%s ok (orig=%p)\n", sel, *orig);
+static id hooked_collect(id self, SEL _cmd) {
+    clogf("HOOK -[CYFManager collectSensorData]\n");
+    id r = ((id (*)(id, SEL))gOrigCollect)(self, _cmd);
+    dumpObjC(r, "collectSensorData result");
+    return r;
 }
-static void swizzleInstance(Class c, const char *sel, IMP *orig, IMP repl) {
-    if (!c) { clogf("swizzle: nil class for -%s\n", sel); return; }
-    Method m = class_getInstanceMethod(c, sel_registerName(sel));
-    if (!m) { clogf("swizzle: missing -%s\n", sel); return; }
-    *orig = method_setImplementation(m, repl);
-    clogf("swizzle -%s ok (orig=%p)\n", sel, *orig);
+static id hooked_buildSensor(id self, SEL _cmd) {
+    clogf("HOOK -[CYFManager buildSensorData]\n");
+    id r = ((id (*)(id, SEL))gOrigBuildSensor)(self, _cmd);
+    dumpObjC(r, "buildSensorData result");
+    return r;
 }
 
-/* ------------------------------------------------------- memory scanning */
-static void scanMemoryFor(const char *needle, const char *tag, const char *savePath) {
+/* ---- JS signal hooks ---- */
+static void logScriptMessage(const char *tag, id msg) {
+    if (!msg) { clogf("%s msg=nil\n", tag); return; }
+    @try {
+        id name = nil, body = nil;
+        if ([msg respondsToSelector:@selector(name)]) name = [msg name];
+        if ([msg respondsToSelector:@selector(body)]) body = [msg body];
+        clogf("SIGNAL[%s] name=", tag);
+        clogs(name ? [name description] : @"(none)");
+        clogf("SIGNAL[%s] body=", tag);
+        clogs(body ? [body description] : @"(none)");
+    } @catch (NSException *e) { clogf("SIGNAL[%s] exception %s\n", tag, [[e reason] UTF8String]); }
+}
+
+static id hooked_bmpMsg(id self, SEL _cmd, id ucc, id msg) {
+    logScriptMessage("BMPJS", msg);
+    return ((id (*)(id, SEL, id, id))gOrigBMPMsg)(self, _cmd, ucc, msg);
+}
+static id hooked_cprMsg(id self, SEL _cmd, id ucc, id msg) {
+    logScriptMessage("CPRJS", msg);
+    return ((id (*)(id, SEL, id, id))gOrigCPRMsg)(self, _cmd, ucc, msg);
+}
+static void hooked_bmpTrigger(id self, SEL _cmd, id arg) {
+    dumpObjC(arg, "BMPJS triggerJS arg");
+    ((void (*)(id, SEL, id))gOrigBMPSetSignal)(self, _cmd, arg);
+}
+static void hooked_setSignalBMP(id self, SEL _cmd, id arg) {
+    dumpObjC(arg, "BMPJS setSignal");
+    ((void (*)(id, SEL, id))gOrigBMPSetSignal)(self, _cmd, arg);
+}
+static void hooked_setSignalCPR(id self, SEL _cmd, id arg) {
+    dumpObjC(arg, "CPRJS setSignal");
+    ((void (*)(id, SEL, id))gOrigCPRSetSignal)(self, _cmd, arg);
+}
+static void hooked_setBmp(id self, SEL _cmd, id arg) {
+    dumpObjC(arg, "BMPJS setBmpSignal");
+    ((void (*)(id, SEL, id))gOrigBMPSetBmp)(self, _cmd, arg);
+}
+static void hooked_snapSet5(id self, SEL _cmd, id a1, id a2, id a3, id a4, id a5) {
+    clogf("SNAPSHOT set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:\n");
+    dumpObjC(a1, "  snapshot data");
+    dumpObjC(a2, "  bmpServerSignal");
+    dumpObjC(a3, "  cprToken");
+    dumpObjC(a4, "  cprCfiInfo");
+    dumpObjC(a5, "  twvPayload");
+    ((void (*)(id, SEL, id, id, id, id, id))gOrigSnapSet5)(self, _cmd, a1, a2, a3, a4, a5);
+}
+static void hooked_snapSet2(id self, SEL _cmd, id a1, id a2) {
+    clogf("SNAPSHOT set:andBmpServerSignal:\n");
+    dumpObjC(a1, "  snapshot data");
+    dumpObjC(a2, "  bmpServerSignal");
+    ((void (*)(id, SEL, id, id))gOrigSnapSet2)(self, _cmd, a1, a2);
+}
+static void hooked_webviewConfigure(id self, SEL _cmd, id a1, id a2, id a3, id a4) {
+    clogf("WEBVIEW configure:withBmpSignal:withCprJsUrl:withCprToken:\n");
+    dumpObjC(a1, "  bmpSignal");
+    dumpObjC(a2, "  cprJsUrl");
+    dumpObjC(a3, "  cprToken");
+    dumpObjC(a4, "  extra");
+    ((void (*)(id, SEL, id, id, id, id))gOrigWebviewConfigure)(self, _cmd, a1, a2, a3, a4);
+}
+static void hooked_mgrInitDSC(id self, SEL _cmd, id app, id sig) {
+    clogf("MGR initializeDSCManagerWithApp:bmpServerSideSignal:\n");
+    dumpObjC(app, "  app");
+    dumpObjC(sig, "  bmpServerSideSignal");
+    ((void (*)(id, SEL, id, id))gOrigMgrInitDSC)(self, _cmd, app, sig);
+}
+static void hooked_mgrCfgDSC(id self, SEL _cmd, id url, id sig) {
+    clogf("MGR configureDscWithUrl:withBmpServerSideSignal:\n");
+    dumpObjC(url, "  url");
+    dumpObjC(sig, "  bmpServerSideSignal");
+    ((void (*)(id, SEL, id, id))gOrigMgrCfgDSC)(self, _cmd, url, sig);
+}
+static void hooked_mgrCpr(id self, SEL _cmd, BOOL arg) {
+    clogf("MGR buildCprSignalDataWithCachedSignal:%d\n", arg);
+    ((void (*)(id, SEL, BOOL))gOrigMgrCpr)(self, _cmd, arg);
+}
+static void hooked_apiInfo(id self, SEL _cmd, id baseUrl, id jsVersion, BOOL twv, id completion) {
+    clogf("API getInfoWithBaseUrl:\n");
+    dumpObjC(baseUrl, "  baseUrl");
+    dumpObjC(jsVersion, "  jsVersion");
+    clogf("  twvMode=%d completion=%p\n", twv, completion);
+    ((void (*)(id, SEL, id, id, BOOL, id))gOrigApiInfo)(self, _cmd, baseUrl, jsVersion, twv, completion);
+}
+static void hooked_apiParams(id self, SEL _cmd, id baseUrl, unsigned long type, id completion) {
+    clogf("API getParamsWithBaseUrl:type=%lu\n", type);
+    dumpObjC(baseUrl, "  baseUrl");
+    ((void (*)(id, SEL, id, unsigned long, id))gOrigApiParams)(self, _cmd, baseUrl, type, completion);
+}
+
+/* --------------------------------------------------------------- swizzlers */
+static void swzClass(Class c, const char *sel, IMP *orig, IMP repl) {
+    if (!c) { clogf("swz: nil class %s\n", sel); return; }
+    Method m = class_getClassMethod(c, sel_registerName(sel));
+    if (!m) { clogf("swz: missing +%s\n", sel); return; }
+    *orig = method_setImplementation(m, repl);
+    clogf("swz +%s ok\n", sel);
+}
+static void swzInst(Class c, const char *sel, IMP *orig, IMP repl) {
+    if (!c) { clogf("swz: nil class %s\n", sel); return; }
+    Method m = class_getInstanceMethod(c, sel_registerName(sel));
+    if (!m) { clogf("swz: missing -%s\n", sel); return; }
+    *orig = method_setImplementation(m, repl);
+    clogf("swz -%s ok\n", sel);
+}
+
+static void scanMemoryFor(const char *needle, const char *tag) {
     size_t nl = strlen(needle);
     vm_address_t addr = 0;
     int hits = 0;
@@ -155,20 +410,9 @@ static void scanMemoryFor(const char *needle, const char *tag, const char *saveP
             const uint8_t *p = (const uint8_t *)addr;
             for (vm_size_t i = 0; i + nl < size; i++) {
                 if (p[i] == (uint8_t)needle[0] && memcmp(p + i, needle, nl) == 0) {
-                    vm_size_t avail = size - i;
-                    vm_size_t cap = avail > 3000 ? 3000 : avail;
-                    char *tmp = malloc(cap + 1);
-                    memcpy(tmp, p + i, cap);
-                    tmp[cap] = 0;
-                    clogf("MEMHIT[%s] 0x%llx len<=%lu text=%.*s\n", tag,
-                          (unsigned long long)(addr + i), (unsigned long)cap, (int)cap, tmp);
-                    if (savePath) {
-                        int fd = open(savePath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-                        if (fd >= 0) { write(fd, p + i, cap); close(fd); }
-                    }
-                    free(tmp);
+                    clogf("MEMHIT[%s] 0x%llx text=%.300s\n", tag, (unsigned long long)(addr + i), (const char *)(p + i));
                     hits++;
-                    if (hits > 4) return;
+                    if (hits > 3) return;
                     i += nl;
                 }
             }
@@ -179,9 +423,8 @@ static void scanMemoryFor(const char *needle, const char *tag, const char *saveP
 }
 
 /* ------------------------------------------------------------------ phases */
-static Class gMon, gSsd, gRsa, gMgr;
+static Class gMon, gSsd, gRsa, gMgr, gSnap, gWeb, gBmpJS, gCprJS, gApm;
 static NSString *gBaseURL = nil;
-static NSString *gDocs = nil;
 static int gBeat = 0;
 
 static void beat(const char *phase) { clogf("HEARTBEAT %d %s\n", gBeat++, phase); }
@@ -197,14 +440,36 @@ static void loadFramework(void) {
     gSsd = objc_getClass("CYFSecureSensorData");
     gRsa = objc_getClass("CYFRSACrypt");
     gMgr = objc_getClass("CYFManager");
-    clogf("classes mon=%p ssd=%p rsa=%p mgr=%p\n", gMon, gSsd, gRsa, gMgr);
+    gSnap = objc_getClass("MCUwhgejpKcGklfRFf");
+    gWeb = objc_getClass("lcnmvIPbIdXWk");
+    gBmpJS = objc_getClass("CYFBMPJSInterface");
+    gCprJS = objc_getClass("CYFCPRJSInterface");
+    gApm = objc_getClass("CYFAPIManager");
+    clogf("classes mon=%p ssd=%p rsa=%p mgr=%p snap=%p web=%p bmp=%p cpr=%p api=%p\n",
+          gMon, gSsd, gRsa, gMgr, gSnap, gWeb, gBmpJS, gCprJS, gApm);
 }
 
 static void installHooks(void) {
-    swizzleClass(gRsa, "addPublicKey:error:", &gOrigAddPublicKey, (IMP)hooked_addPublicKey);
-    swizzleInstance(gSsd, "initializeKeys", &gOrigInitializeKeys, (IMP)hooked_initializeKeys);
-    swizzleInstance(gSsd, "build:error:", &gOrigBuild, (IMP)hooked_build);
-    swizzleClass(gMon, "getSensorData", &gOrigGetSensorData, (IMP)hooked_getSensorData);
+    swzClass(gRsa, "addPublicKey:error:", &gOrigAddPublicKey, (IMP)hooked_addPublicKey);
+    swzClass(gRsa, "encryptData:withKeyRef:isSign:error:", &gOrigEncryptKey, (IMP)hooked_encryptKey);
+    swzInst(gSsd, "initializeKeys", &gOrigInitializeKeys, (IMP)hooked_initializeKeys);
+    swzInst(gSsd, "build:error:", &gOrigBuild, (IMP)hooked_build);
+    swzClass(gMon, "getSensorData", &gOrigGetSensorData, (IMP)hooked_getSensorData);
+    swzInst(gMgr, "collectSensorData", &gOrigCollect, (IMP)hooked_collect);
+    swzInst(gMgr, "buildSensorData", &gOrigBuildSensor, (IMP)hooked_buildSensor);
+    swzInst(gBmpJS, "userContentController:didReceiveScriptMessage:", &gOrigBMPMsg, (IMP)hooked_bmpMsg);
+    swzInst(gCprJS, "userContentController:didReceiveScriptMessage:", &gOrigCPRMsg, (IMP)hooked_cprMsg);
+    swzInst(gBmpJS, "setSignal:", &gOrigBMPSetSignal, (IMP)hooked_setSignalBMP);
+    swzInst(gCprJS, "setSignal:", &gOrigCPRSetSignal, (IMP)hooked_setSignalCPR);
+    swzInst(gBmpJS, "setBmpSignal:", &gOrigBMPSetBmp, (IMP)hooked_setBmp);
+    swzInst(gSnap, "set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:", &gOrigSnapSet5, (IMP)hooked_snapSet5);
+    swzInst(gSnap, "set:andBmpServerSignal:", &gOrigSnapSet2, (IMP)hooked_snapSet2);
+    swzInst(gWeb, "configure:withBmpSignal:withCprJsUrl:withCprToken:", &gOrigWebviewConfigure, (IMP)hooked_webviewConfigure);
+    swzInst(gMgr, "initializeDSCManagerWithApp:bmpServerSideSignal:", &gOrigMgrInitDSC, (IMP)hooked_mgrInitDSC);
+    swzInst(gMgr, "configureDscWithUrl:withBmpServerSideSignal:", &gOrigMgrCfgDSC, (IMP)hooked_mgrCfgDSC);
+    swzInst(gMgr, "buildCprSignalDataWithCachedSignal:", &gOrigMgrCpr, (IMP)hooked_mgrCpr);
+    swzInst(gApm, "getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:", &gOrigApiInfo, (IMP)hooked_apiInfo);
+    swzInst(gApm, "getParamsWithBaseUrl:type:withCompletion:", &gOrigApiParams, (IMP)hooked_apiParams);
 }
 
 static void phaseGetVersion(void) {
@@ -220,63 +485,70 @@ static void phaseKeys(void) {
     @try {
         id inst = ((id (*)(id, SEL))objc_msgSend)((id)gSsd, sel_registerName("sharedInstance"));
         dumpObjC(inst, "secureSensorData");
-        if (inst && [inst respondsToSelector:sel_registerName("initializeKeys")]) {
+        if (inst) {
             ((void (*)(id, SEL))objc_msgSend)(inst, sel_registerName("initializeKeys"));
             clogf("initializeKeys returned\n");
         }
     } @catch (NSException *e) { clogf("initializeKeys exception %s\n", [[e reason] UTF8String]); }
-    char save[1200];
-    snprintf(save, sizeof(save), "%s/key_hit.txt", [gDocs UTF8String]);
-    beat("B:scan");
-    scanMemoryFor("MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ", "rsa-b64", save);
-    scanMemoryFor("BEGIN PUBLIC KEY", "rsa-pem", NULL);
+    scanMemoryFor("MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ", "rsa-b64");
+    /* exercise the RSA path directly: encrypt a 16-byte key through the SDK */
+    @try {
+        if ([gRsa respondsToSelector:sel_registerName("encryptData:publicKey:error:")]) {
+            NSData *aes = [NSData dataWithBytes:"0123456789abcdef" length:16];
+            NSError *err = nil;
+            NSString *keypem = [[[NSString alloc] initWithUTF8String:kKeyPEM] autorelease];
+            id r = ((id (*)(id, SEL, id, id, NSError **))objc_msgSend)(
+                (id)gRsa, sel_registerName("encryptData:publicKey:error:"), aes, keypem, &err);
+            dumpObjC(r, "direct encryptData:publicKey:");
+            dumpObjC(err, "direct encrypt err");
+        }
+    } @catch (NSException *e) { clogf("direct encrypt exception %s\n", [[e reason] UTF8String]); }
 }
 
 static void phaseConfigure(void) {
     beat("C:configure");
     @try {
-        SEL cs = sel_registerName("configureSDK:");
-        if ([gMon respondsToSelector:cs]) {
-            ((void (*)(id, SEL, id))objc_msgSend)((id)gMon, cs, gBaseURL);
-            clogf("configureSDK:%s returned\n", [gBaseURL UTF8String]);
+        if ([gMon respondsToSelector:sel_registerName("setLogLevel:")])
+            ((void (*)(id, SEL, long long))objc_msgSend)((id)gMon, sel_registerName("setLogLevel:"), 4);
+        const char *jsv = getenv("HARNESS_JSVER");
+        if (jsv && [gMon respondsToSelector:sel_registerName("setCprJsVersion:")]) {
+            NSString *v = [NSString stringWithUTF8String:jsv];
+            ((void (*)(id, SEL, id))objc_msgSend)((id)gMon, sel_registerName("setCprJsVersion:"), v);
+            clogf("setCprJsVersion:%s\n", jsv);
         }
+        ((void (*)(id, SEL, id))objc_msgSend)((id)gMon, sel_registerName("configureSDK:"), gBaseURL);
+        clogf("configureSDK:%s returned\n", [gBaseURL UTF8String]);
     } @catch (NSException *e) { clogf("configureSDK exception %s\n", [[e reason] UTF8String]); }
 }
 
-static void phaseSensor(void) {
+static void phaseSensor(int waitSeconds) {
+    beat("D:pump");
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:waitSeconds]];
+    phaseGetVersion();
     beat("D:getSensorData");
     @try {
         id sd = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
         dumpObjC(sd, "getSensorData");
-        if (sd) {
-            char path[1200];
-            snprintf(path, sizeof(path), "%s/sensor.txt", [gDocs UTF8String]);
-            [[sd description] writeToFile:[NSString stringWithUTF8String:path] atomically:YES
-                                 encoding:NSUTF8StringEncoding error:nil];
-            clogf("wrote sensor.txt\n");
-        }
     } @catch (NSException *e) { clogf("getSensorData exception %s\n", [[e reason] UTF8String]); }
-
     beat("D:manager");
-    if (gMgr) {
-        @try {
-            id m = ((id (*)(id, SEL))objc_msgSend)((id)gMgr, sel_registerName("sharedManager"));
-            dumpObjC(m, "manager");
-            if (m && [m respondsToSelector:sel_registerName("collectSensorData")]) {
+    @try {
+        id m = ((id (*)(id, SEL))objc_msgSend)((id)gMgr, sel_registerName("sharedManager"));
+        dumpObjC(m, "manager");
+        if (m) {
+            if ([m respondsToSelector:sel_registerName("collectSensorData")]) {
                 id c = ((id (*)(id, SEL))objc_msgSend)(m, sel_registerName("collectSensorData"));
                 dumpObjC(c, "collectSensorData");
             }
-            if (m && [m respondsToSelector:sel_registerName("buildSensorData")]) {
+            if ([m respondsToSelector:sel_registerName("buildSensorData")]) {
                 id b = ((id (*)(id, SEL))objc_msgSend)(m, sel_registerName("buildSensorData"));
                 dumpObjC(b, "buildSensorData");
             }
-            if (m && [m respondsToSelector:sel_registerName("getDefaultOrCachedSensorData")]) {
+            if ([m respondsToSelector:sel_registerName("getDefaultOrCachedSensorData")]) {
                 id d = ((id (*)(id, SEL))objc_msgSend)(m, sel_registerName("getDefaultOrCachedSensorData"));
                 dumpObjC(d, "getDefaultOrCachedSensorData");
             }
-        } @catch (NSException *e) { clogf("manager exception %s\n", [[e reason] UTF8String]); }
-    }
-
+        }
+    } @catch (NSException *e) { clogf("manager exception %s\n", [[e reason] UTF8String]); }
     beat("D:collectTestData");
     @try {
         if ([gMon respondsToSelector:sel_registerName("collectTestData")]) {
@@ -284,6 +556,27 @@ static void phaseSensor(void) {
             dumpObjC(t, "collectTestData");
         }
     } @catch (NSException *e) { clogf("collectTestData exception %s\n", [[e reason] UTF8String]); }
+    /* second sensor call after the web view has had time to fetch the JS */
+    beat("D:pump2");
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:waitSeconds]];
+    @try {
+        id sd2 = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
+        dumpObjC(sd2, "getSensorData#2");
+    } @catch (NSException *e) { clogf("getSensorData#2 exception %s\n", [[e reason] UTF8String]); }
+    /* dump signal holders */
+    beat("D:signals");
+    @try {
+        if (gSnap && [gSnap respondsToSelector:sel_registerName("sharedInstance")]) {
+            id snap = ((id (*)(id, SEL))objc_msgSend)((id)gSnap, sel_registerName("sharedInstance"));
+            dumpObjC(snap, "snapshot sharedInstance");
+            for (NSString *seln in @[@"bmpServerSideSignal", @"getBmpServerSignal"]) {
+                SEL s = sel_registerName([seln UTF8String]);
+                if ([snap respondsToSelector:s]) dumpObjC(((id (*)(id, SEL))objc_msgSend)(snap, s), [seln UTF8String]);
+            }
+        }
+    } @catch (NSException *e) { clogf("signals dump exception %s\n", [[e reason] UTF8String]); }
+    /* NSUserDefaults cache, which is where the SDK stores the last signals */
+    dumpDefaults();
 }
 
 static void runPhase(int phase) {
@@ -291,17 +584,9 @@ static void runPhase(int phase) {
     installHooks();
     if (phase >= 1) phaseGetVersion();
     if (phase >= 2) phaseKeys();
-    if (phase >= 3) phaseConfigure();
-    if (phase >= 4) {
-        /* give the SDK runloop/network time before asking for the sensor */
-        [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:6.0]];
-        phaseSensor();
-    }
-    if (phase >= 5) {
-        @try {
-            if ([gMon respondsToSelector:sel_registerName("setLogLevel:")])
-                ((void (*)(id, SEL, long long))objc_msgSend)((id)gMon, sel_registerName("setLogLevel:"), 4);
-        } @catch (NSException *e) {}
+    if (phase >= 3) {
+        phaseConfigure();
+        phaseSensor(10);
     }
 }
 
@@ -311,10 +596,14 @@ static void runPhase(int phase) {
 
 @implementation HarnessDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    gDocs = [[NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject] copy];
-    snprintf(gLogPath, sizeof(gLogPath), "%s/harness.log", [gDocs UTF8String]);
+    NSArray *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+    NSString *d = [[docs firstObject] copy];
+    snprintf(gDocsPath, sizeof(gDocsPath), "%s", [d UTF8String]);
+    snprintf(gLogPath, sizeof(gLogPath), "%s/harness.log", gDocsPath);
     gLogFd = open(gLogPath, O_WRONLY | O_CREAT | O_APPEND, 0644);
-    install_crash_handlers([gDocs UTF8String]);
+    install_crash_handlers();
+    [[NSString stringWithUTF8String:kKeyPEM] writeToFile:[d stringByAppendingPathComponent:@"key.pem"]
+        atomically:YES encoding:NSUTF8StringEncoding error:nil];
     clogf("=== harness start pid=%d\n", getpid());
     struct utsname u; uname(&u);
     clogf("machine=%s release=%s\n", u.machine, u.release);
@@ -322,7 +611,7 @@ static void runPhase(int phase) {
     const char *envb = getenv("HARNESS_BASE_URL");
     gBaseURL = envb ? [[NSString stringWithUTF8String:envb] copy] : [@"https://api.fedex.com" copy];
     const char *envp = getenv("HARNESS_PHASE");
-    int phase = envp ? atoi(envp) : 2;
+    int phase = envp ? atoi(envp) : 3;
     clogf("baseURL=%s phase=%d\n", [gBaseURL UTF8String], phase);
 
     self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
