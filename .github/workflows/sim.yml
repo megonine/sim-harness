@@ -1,4 +1,4 @@
-name: sim-harness
+﻿name: sim-harness
 
 on:
   workflow_dispatch:
@@ -80,7 +80,7 @@ jobs:
             env SIMCTL_CHILD_NSUnbufferedIO=YES SIMCTL_CHILD_HARNESS_PHASE="$PHASE" \
                 SIMCTL_CHILD_HARNESS_BASE_URL="https://api.fedex.com" "$@" \
               xcrun simctl launch --terminate-running-process "$UDID" "$APPID" || true
-            sleep 42
+            sleep 55
             xcrun simctl terminate "$UDID" "$APPID" || true
             DATA=$(xcrun simctl get_app_container "$UDID" "$APPID" data 2>/dev/null || true)
             echo "DATA=$DATA" | tee -a containers.txt
