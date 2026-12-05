@@ -1,0 +1,119 @@
+=== harness start pid=10358
+machine=arm64 release=24.6.0
+baseURL=https://api.fedex.com phase=3
+HEARTBEAT 0 phase start
+dlopen handle=0x0 err=dlopen(/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP, 0x000A): tried: '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file), '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (code signature invalid in <0340B6FD-A885-47D8-99DF-EBEFFF848368> '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (errno=1) sliceOffset=0x00000000, codeBlobOffset=0x000BF640, codeBlobSize=0x00009680), '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file)
+classes mon=0x0 ssd=0x0 rsa=0x0 mgr=0x0 snap=0x0 web=0x0 bmp=0x0 cpr=0x0 api=0x0
+swz: nil class addPublicKey:error:
+swz: nil class encryptData:withKeyRef:isSign:error:
+swz: nil class initializeKeys
+swz: nil class build:error:
+swz: nil class getSensorData
+swz: nil class collectSensorData
+swz: nil class buildSensorData
+swz: nil class userContentController:didReceiveScriptMessage:
+swz: nil class userContentController:didReceiveScriptMessage:
+swz: nil class setSignal:
+swz: nil class setSignal:
+swz: nil class setBmpSignal:
+swz: nil class set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:
+swz: nil class set:andBmpServerSignal:
+swz: nil class configure:withBmpSignal:withCprJsUrl:withCprToken:
+swz: nil class initializeDSCManagerWithApp:bmpServerSideSignal:
+swz: nil class configureDscWithUrl:withBmpServerSideSignal:
+swz: nil class buildCprSignalDataWithCachedSignal:
+swz: nil class getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:
+swz: nil class getParamsWithBaseUrl:type:withCompletion:
+HEARTBEAT 1 A:getVersion
+getVersion = nil
+HEARTBEAT 2 B:initializeKeys
+secureSensorData = nil
+MEMHIT[rsa-b64] 0x1005b1d7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+-----END PUBLIC KEY-----
+
+MEMHIT[rsa-b64] 0x1005b2a0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+MEMHIT[rsa-b64] 0x16f84fb19 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+
+MEMSCAN[rsa-b64] 3 hits
+HEARTBEAT 3 C:configure
+configureSDK:https://api.fedex.com returned
+HEARTBEAT 4 D:pump
+=== harness start pid=11916
+machine=arm64 release=24.6.0
+baseURL=https://api.fedex.com phase=3
+HEARTBEAT 0 phase start
+dlopen handle=0x0 err=dlopen(/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP, 0x000A): tried: '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file), '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (code signature invalid in <0340B6FD-A885-47D8-99DF-EBEFFF848368> '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (errno=1) sliceOffset=0x00000000, codeBlobOffset=0x000BF640, codeBlobSize=0x00009680), '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file)
+classes mon=0x0 ssd=0x0 rsa=0x0 mgr=0x0 snap=0x0 web=0x0 bmp=0x0 cpr=0x0 api=0x0
+swz: nil class addPublicKey:error:
+swz: nil class encryptData:withKeyRef:isSign:error:
+swz: nil class initializeKeys
+swz: nil class build:error:
+swz: nil class getSensorData
+swz: nil class collectSensorData
+swz: nil class buildSensorData
+swz: nil class userContentController:didReceiveScriptMessage:
+swz: nil class userContentController:didReceiveScriptMessage:
+swz: nil class setSignal:
+swz: nil class setSignal:
+swz: nil class setBmpSignal:
+swz: nil class set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:
+swz: nil class set:andBmpServerSignal:
+swz: nil class configure:withBmpSignal:withCprJsUrl:withCprToken:
+swz: nil class initializeDSCManagerWithApp:bmpServerSideSignal:
+swz: nil class configureDscWithUrl:withBmpServerSideSignal:
+swz: nil class buildCprSignalDataWithCachedSignal:
+swz: nil class getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:
+swz: nil class getParamsWithBaseUrl:type:withCompletion:
+HEARTBEAT 1 A:getVersion
+getVersion = nil
+HEARTBEAT 2 B:initializeKeys
+secureSensorData = nil
+MEMHIT[rsa-b64] 0x102fd5d7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+-----END PUBLIC KEY-----
+
+MEMHIT[rsa-b64] 0x102fd6a0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+MEMHIT[rsa-b64] 0x16ce2bb19 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+
+MEMSCAN[rsa-b64] 3 hits
+HEARTBEAT 3 C:configure
+configureSDK:https://api.fedex.com returned
+HEARTBEAT 4 D:pump
+=== harness start pid=13169
+machine=arm64 release=24.6.0
+baseURL=https://api.fedex.com phase=2
+HEARTBEAT 0 phase start
+dlopen handle=0x0 err=dlopen(/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP, 0x000A): tried: '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file), '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (code signature invalid in <0340B6FD-A885-47D8-99DF-EBEFFF848368> '/Users/runner/Library/Developer/CoreSimulator/Devices/2291018F-2A69-450B-A0F9-63E10F0F76F2/data/Containers/Bundle/Application/749218CF-2CA0-4AFB-9133-AF821DDBA8BC/HarnessCtl.app/Frameworks/AkamaiBAP.framework/AkamaiBAP' (errno=1) sliceOffset=0x00000000, codeBlobOffset=0x000BF640, codeBlobSize=0x00009680), '/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/AkamaiBAP.framework/AkamaiBAP' (no such file)
+classes mon=0x0 ssd=0x0 rsa=0x0 mgr=0x0 snap=0x0 web=0x0 bmp=0x0 cpr=0x0 api=0x0
+swz: nil class addPublicKey:error:
+swz: nil class encryptData:withKeyRef:isSign:error:
+swz: nil class initializeKeys
+swz: nil class build:error:
+swz: nil class getSensorData
+swz: nil class collectSensorData
+swz: nil class buildSensorData
+swz: nil class userContentController:didReceiveScriptMessage:
+swz: nil class userContentController:didReceiveScriptMessage:
+swz: nil class setSignal:
+swz: nil class setSignal:
+swz: nil class setBmpSignal:
+swz: nil class set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:
+swz: nil class set:andBmpServerSignal:
+swz: nil class configure:withBmpSignal:withCprJsUrl:withCprToken:
+swz: nil class initializeDSCManagerWithApp:bmpServerSideSignal:
+swz: nil class configureDscWithUrl:withBmpServerSideSignal:
+swz: nil class buildCprSignalDataWithCachedSignal:
+swz: nil class getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:
+swz: nil class getParamsWithBaseUrl:type:withCompletion:
+HEARTBEAT 1 A:getVersion
+getVersion = nil
+HEARTBEAT 2 B:initializeKeys
+secureSensorData = nil
+MEMHIT[rsa-b64] 0x104ae1d7a text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhctPd3k22yEN7GsaeFeVsQS8NA8Ux76FUQEb017JS+l4q1shCY7TwTN6YkxyfIaJgfUlvkss8qvTSF36AlcXpVXxvJipjB1X6ZGaRoP15B6lACXmqiyraptnEfuuw/j9o72IBuDjVP2Hwj+vFtgpeyijut8Hm01jh5KWbPbdOcwIDAQAB
+-----END PUBLIC KEY-----
+
+MEMHIT[rsa-b64] 0x104ae2a0e text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+MEMHIT[rsa-b64] 0x16b31fb19 text=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ
+
+MEMSCAN[rsa-b64] 3 hits
+HEARTBEAT 3 phase done
+=== harness done phase=2 ===

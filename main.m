@@ -67,12 +67,26 @@ static void logDict(NSString *tag, NSDictionary *dict) {
     }
 }
 
+static void dumpDictAll(NSString *tag, NSDictionary *dict) {
+    clogf("DEFAULTS-ALL[%s] count=%lu\n", [tag UTF8String], (unsigned long)[dict count]);
+    NSArray *keys = [[dict allKeys] sortedArrayUsingSelector:@selector(compare:)];
+    for (id k in keys) {
+        id v = [dict objectForKey:k];
+        NSString *vs = [v description];
+        if ([vs length] > 900) vs = [vs substringToIndex:900];
+        clogf("  %s = ", [[k description] UTF8String]);
+        clogs(vs);
+    }
+}
+
 static void dumpDefaults(void) {
-    logDict(@"standard", [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]);
+    logDict(@"standard(filtered)", [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]);
+    dumpDictAll(@"standard", [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]);
     for (NSString *suite in @[@"com.akamai.botman.defaults", @"com.akamai.bap",
-                              @"com.akamai.botman", @"com.fedex.mobile.home"]) {
+                              @"com.akamai.botman", @"com.akamai.botman.sensordatacache",
+                              @"com.fedex.mobile.home"]) {
         NSUserDefaults *u = [[NSUserDefaults alloc] initWithSuiteName:suite];
-        if (u) { logDict(suite, [u dictionaryRepresentation]); [u release]; }
+        if (u) { dumpDictAll(suite, [u dictionaryRepresentation]); [u release]; }
     }
 }
 
@@ -373,12 +387,148 @@ static void hooked_apiInfo(id self, SEL _cmd, id baseUrl, id jsVersion, BOOL twv
     dumpObjC(baseUrl, "  baseUrl");
     dumpObjC(jsVersion, "  jsVersion");
     clogf("  twvMode=%d completion=%p\n", twv, completion);
-    ((void (*)(id, SEL, id, id, BOOL, id))gOrigApiInfo)(self, _cmd, baseUrl, jsVersion, twv, completion);
+    id wrapped = nil;
+    if (completion) {
+        id captured = completion;
+        id block = ^(id data, id response, id error) {
+            clogf("API getInfo completion\n");
+            dumpObjC(data, "  getInfo data");
+            dumpObjC(response, "  getInfo response");
+            dumpObjC(error, "  getInfo error");
+            ((void (^)(id, id, id))captured)(data, response, error);
+        };
+        wrapped = [block copy];
+    }
+    ((void (*)(id, SEL, id, id, BOOL, id))gOrigApiInfo)(self, _cmd, baseUrl, jsVersion, twv, wrapped ? wrapped : completion);
+    if (wrapped) [wrapped release];
 }
 static void hooked_apiParams(id self, SEL _cmd, id baseUrl, unsigned long type, id completion) {
     clogf("API getParamsWithBaseUrl:type=%lu\n", type);
     dumpObjC(baseUrl, "  baseUrl");
-    ((void (*)(id, SEL, id, unsigned long, id))gOrigApiParams)(self, _cmd, baseUrl, type, completion);
+    id wrapped = nil;
+    if (completion) {
+        id captured = completion;
+        id block = ^(id data, id response, id error) {
+            clogf("API getParams completion type=%lu\n", type);
+            dumpObjC(data, "  getParams data");
+            dumpObjC(response, "  getParams response");
+            dumpObjC(error, "  getParams error");
+            ((void (^)(id, id, id))captured)(data, response, error);
+        };
+        wrapped = [block copy];
+    }
+    ((void (*)(id, SEL, id, unsigned long, id))gOrigApiParams)(self, _cmd, baseUrl, type, wrapped ? wrapped : completion);
+    if (wrapped) [wrapped release];
+}
+
+
+/* ------------------------------------------------- fishhook: sysctl/getifaddrs
+ * Lets the harness feed the SDK a real-iPhone hw.model (comma!) and a public
+ * IP instead of the simulator's "VirtualMac2" / 192.168.64.10, and log which
+ * sysctl keys the SDK samples.  We patch the framework's bound import slots
+ * directly (the framework is dlopen'd RTLD_NOW, so they hold real addresses).
+ */
+static int (*gRealSysctlbyname)(const char *, void *, size_t *, void *, size_t) = NULL;
+static int (*gRealGetifaddrs)(struct ifaddrs **) = NULL;
+static char *(*gRealGetenv)(const char *) = NULL;
+
+static int my_sysctlbyname(const char *name, void *oldp, size_t *oldlenp, void *newp, size_t newlen) {
+    clogf("SYSCTL %s\n", name ? name : "(null)");
+    const char *fake = NULL;
+    if (name && oldp && oldlenp && newp == NULL) {
+        if (strcmp(name, "hw.model") == 0 || strcmp(name, "hw.machine") == 0)
+            fake = getenv("HARNESS_MODEL");
+        if (fake) {
+            size_t need = strlen(fake) + 1;
+            if (*oldlenp < need) {
+                *oldlenp = need;
+                errno = ENOMEM;
+                return -1;
+            }
+            memcpy(oldp, fake, need);
+            *oldlenp = need;
+            clogf("SYSCTL %s -> %s (spoofed)\n", name, fake);
+            return 0;
+        }
+    }
+    return gRealSysctlbyname(name, oldp, oldlenp, newp, newlen);
+}
+
+static int my_getifaddrs(struct ifaddrs **ifap) {
+    int r = gRealGetifaddrs(ifap);
+    const char *fake = getenv("HARNESS_IP");
+    if (r == 0 && fake && ifap) {
+        struct in_addr fa;
+        if (inet_pton(AF_INET, fake, &fa) == 1) {
+            for (struct ifaddrs *ifa = *ifap; ifa; ifa = ifa->ifa_next) {
+                if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_INET) {
+                    if (strcmp(ifa->ifa_name, "en0") == 0 || strcmp(ifa->ifa_name, "en1") == 0) {
+                        struct sockaddr_in *sin = (struct sockaddr_in *)ifa->ifa_addr;
+                        sin->sin_addr = fa;
+                        clogf("GETIFADDRS %s -> %s (spoofed)\n", ifa->ifa_name, fake);
+                    }
+                }
+            }
+        }
+    }
+    return r;
+}
+
+static char *my_getenv(const char *name) {
+    if (name && (strstr(name, "SIMULATOR") || strstr(name, "XCTest") || strstr(name, "DYLD")))
+        clogf("GETENV %s\n", name);
+    char *v = gRealGetenv(name);
+    if (v && name && strstr(name, "SIMULATOR") && getenv("HARNESS_HIDE_SIM")) {
+        clogf("GETENV %s -> NULL (hidden simulator)\n", name);
+        return NULL;
+    }
+    return v;
+}
+
+static void patchImportSlotInImage(const char *path_substr, const char *sym_name, void *replacement) {
+    void *real = dlsym(RTLD_DEFAULT, sym_name);
+    if (!real) { clogf("fishhook: cannot resolve %s\n", sym_name); return; }
+    int patched = 0;
+    uint32_t n = _dyld_image_count();
+    for (uint32_t i = 0; i < n; i++) {
+        const char *path = _dyld_get_image_name(i);
+        if (!path || !strstr(path, path_substr)) continue;
+        const struct mach_header *mh = _dyld_get_image_header(i);
+        intptr_t slide = _dyld_get_image_vmaddr_slide(i);
+        if (mh->magic != MH_MAGIC_64) continue;
+        const struct mach_header_64 *h = (const struct mach_header_64 *)mh;
+        const uint8_t *lc = (const uint8_t *)(h + 1);
+        for (uint32_t j = 0; j < h->ncmds; j++) {
+            const struct load_command *cmd = (const struct load_command *)lc;
+            if (cmd->cmd == LC_SEGMENT_64) {
+                const struct segment_command_64 *sc = (const struct segment_command_64 *)cmd;
+                if (!(sc->maxprot & VM_PROT_WRITE)) { lc += cmd->cmdsize; continue; }
+                uint8_t *base = (uint8_t *)(sc->vmaddr + slide);
+                vm_size_t size = sc->vmsize;
+                kern_return_t kr = vm_protect(mach_task_self(), (vm_address_t)base, size, 0,
+                                              VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY);
+                if (kr != KERN_SUCCESS) { clogf("fishhook: vm_protect fail seg=%s kr=%d\n", sc->segname, kr); lc += cmd->cmdsize; continue; }
+                for (vm_size_t k = 0; k + 8 <= size; k += 8) {
+                    uintptr_t v = *(uintptr_t *)(base + k);
+                    if (v == (uintptr_t)real) {
+                        *(uintptr_t *)(base + k) = (uintptr_t)replacement;
+                        patched++;
+                    }
+                }
+            }
+            lc += cmd->cmdsize;
+        }
+    }
+    clogf("fishhook %s: real=%p replacement=%p patched=%d\n", sym_name, real, replacement, patched);
+}
+
+static void installFishhooks(void) {
+    gRealSysctlbyname = (int (*)(const char *, void *, size_t *, void *, size_t))dlsym(RTLD_DEFAULT, "sysctlbyname");
+    gRealGetifaddrs = (int (*)(struct ifaddrs **))dlsym(RTLD_DEFAULT, "getifaddrs");
+    gRealGetenv = (char *(*)(const char *))dlsym(RTLD_DEFAULT, "getenv");
+    patchImportSlotInImage("AkamaiBAP", "sysctlbyname", (void *)my_sysctlbyname);
+    patchImportSlotInImage("AkamaiBAP", "getifaddrs", (void *)my_getifaddrs);
+    patchImportSlotInImage("AkamaiBAP", "getenv", (void *)my_getenv);
 }
 
 /* --------------------------------------------------------------- swizzlers */
@@ -449,6 +599,7 @@ static void loadFramework(void) {
     gApm = objc_getClass("CYFAPIManager");
     clogf("classes mon=%p ssd=%p rsa=%p mgr=%p snap=%p web=%p bmp=%p cpr=%p api=%p\n",
           gMon, gSsd, gRsa, gMgr, gSnap, gWeb, gBmpJS, gCprJS, gApm);
+    installFishhooks();
 }
 
 static void installHooks(void) {
@@ -565,13 +716,37 @@ static void phaseSensor(int waitSeconds) {
         id sd2 = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
         dumpObjC(sd2, "getSensorData#2");
     } @catch (NSException *e) { clogf("getSensorData#2 exception %s\n", [[e reason] UTF8String]); }
+    /* ask the SDK to refresh DSC, then take a third sensor sample */
+    beat("D:fetchOrRefreshDSC");
+    @try {
+        SEL fr = sel_registerName("fetchOrRefreshDSC:");
+        if ([gMon respondsToSelector:fr]) {
+            ((void (*)(id, SEL, BOOL))objc_msgSend)((id)gMon, fr, NO);
+            clogf("fetchOrRefreshDSC:NO returned\n");
+        } else {
+            clogf("CYFMonitor has no fetchOrRefreshDSC:\n");
+        }
+    } @catch (NSException *e) { clogf("fetchOrRefreshDSC exception %s\n", [[e reason] UTF8String]); }
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:4.0]];
+    @try {
+        id sd3 = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
+        dumpObjC(sd3, "getSensorData#3");
+        if ([sd3 isKindOfClass:[NSString class]]) {
+            char tag[64];
+            snprintf(tag, sizeof(tag), "sensor_%03d_after_dsc.txt", ++gSensorN);
+            saveSample([NSString stringWithUTF8String:tag], (NSString *)sd3);
+        }
+    } @catch (NSException *e) { clogf("getSensorData#3 exception %s\n", [[e reason] UTF8String]); }
+
     /* dump signal holders */
     beat("D:signals");
     @try {
         if (gSnap && [gSnap respondsToSelector:sel_registerName("sharedInstance")]) {
             id snap = ((id (*)(id, SEL))objc_msgSend)((id)gSnap, sel_registerName("sharedInstance"));
             dumpObjC(snap, "snapshot sharedInstance");
-            for (NSString *seln in @[@"bmpServerSideSignal", @"getBmpServerSignal"]) {
+            for (NSString *seln in @[@"bmpServerSideSignal", @"getBmpServerSignal",
+                                     @"getCprToken", @"cprToken", @"getCprSignal", @"cprSignal",
+                                     @"getCprCfiInfo", @"cprCfiInfo", @"getTwvPayload", @"twvPayload"]) {
                 SEL s = sel_registerName([seln UTF8String]);
                 if ([snap respondsToSelector:s]) dumpObjC(((id (*)(id, SEL))objc_msgSend)(snap, s), [seln UTF8String]);
             }
