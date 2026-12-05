@@ -12,6 +12,14 @@
 #import <mach/mach.h>
 #import <mach/vm_region.h>
 #import <sys/utsname.h>
+#import <sys/socket.h>
+#import <netinet/in.h>
+#import <arpa/inet.h>
+#import <ifaddrs.h>
+#import <string.h>
+#import <mach-o/dyld.h>
+#import <mach-o/loader.h>
+#import <mach/mach_vm.h>
 
 /* ------------------------------------------------------------------ logging
  * MRC: everything that outlives the pool must be retained.
@@ -138,6 +146,27 @@ static void saveSample(NSString *tag, NSString *text) {
     } else {
         clogf("sample saved %s len=%lu\n", [tag UTF8String], (unsigned long)[text length]);
     }
+}
+
+/* Dump all object-typed ivars of an instance without knowing its header.
+ * Scalar/struct ivars are skipped (object_getIvar is only valid for objects). */
+static void dumpIvars(id obj, const char *tag) {
+    if (!obj) { clogf("IVARS[%s] nil\n", tag); return; }
+    Class c = object_getClass(obj);
+    unsigned int n = 0;
+    Ivar *ivars = class_copyIvarList(c, &n);
+    clogf("IVARS[%s] class=%s count=%u\n", tag, class_getName(c), n);
+    for (unsigned int i = 0; i < n && i < 64; i++) {
+        const char *name = ivar_getName(ivars[i]);
+        const char *type = ivar_getTypeEncoding(ivars[i]);
+        id v = nil;
+        if (type && (type[0] == '@' || type[0] == '#')) {
+            @try { v = object_getIvar(obj, ivars[i]); } @catch (NSException *e) { v = nil; }
+        }
+        clogf("  IVAR %s type=%s value=", name ? name : "?", type ? type : "?");
+        if (v) clogs([v description]); else clogf("(nil/scalar/unsupported)\n");
+    }
+    free(ivars);
 }
 
 /* ------------------------------------------------------------------- hooks */
@@ -744,6 +773,7 @@ static void phaseSensor(int waitSeconds) {
         if (gSnap && [gSnap respondsToSelector:sel_registerName("sharedInstance")]) {
             id snap = ((id (*)(id, SEL))objc_msgSend)((id)gSnap, sel_registerName("sharedInstance"));
             dumpObjC(snap, "snapshot sharedInstance");
+            dumpIvars(snap, "snapshot");
             for (NSString *seln in @[@"bmpServerSideSignal", @"getBmpServerSignal",
                                      @"getCprToken", @"cprToken", @"getCprSignal", @"cprSignal",
                                      @"getCprCfiInfo", @"cprCfiInfo", @"getTwvPayload", @"twvPayload"]) {
@@ -752,6 +782,19 @@ static void phaseSensor(int waitSeconds) {
             }
         }
     } @catch (NSException *e) { clogf("signals dump exception %s\n", [[e reason] UTF8String]); }
+    /* webview/CPR controller singleton ivars */
+    beat("D:webview");
+    @try {
+        if (gWeb && [gWeb respondsToSelector:sel_registerName("sharedInstance")]) {
+            id w = ((id (*)(id, SEL))objc_msgSend)((id)gWeb, sel_registerName("sharedInstance"));
+            dumpObjC(w, "webview sharedInstance");
+            dumpIvars(w, "webview");
+        } else {
+            clogf("webview: no sharedInstance (%p)\n", gWeb);
+        }
+        if (gBmpJS) dumpIvars(gBmpJS, "CYFBMPJSInterface(class)");
+        if (gCprJS) dumpIvars(gCprJS, "CYFCPRJSInterface(class)");
+    } @catch (NSException *e) { clogf("webview dump exception %s\n", [[e reason] UTF8String]); }
     /* NSUserDefaults cache, which is where the SDK stores the last signals */
     dumpDefaults();
 }
