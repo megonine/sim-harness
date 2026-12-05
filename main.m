@@ -183,6 +183,10 @@ static IMP gOrigWebviewConfigure = NULL;
 static IMP gOrigMgrInitDSC = NULL, gOrigMgrCfgDSC = NULL;
 static IMP gOrigMgrCpr = NULL;
 static IMP gOrigApiInfo = NULL, gOrigApiParams = NULL;
+static IMP gOrigMgrFetchDSC = NULL, gOrigMgrDscInitBg = NULL, gOrigMgrCfgSignal = NULL;
+static IMP gOrigSetupWebView = NULL, gOrigLoadRequest = NULL;
+static IMP gOrigDidFinishNav = NULL, gOrigDidFinishBmp = NULL, gOrigDidFinishCpr = NULL;
+static IMP gOrigRefreshBmp = NULL;
 
 
 static IMP gOrigEncryptKey = NULL;
@@ -410,6 +414,53 @@ static void hooked_mgrCpr(id self, SEL _cmd, BOOL arg) {
     clogf("MGR buildCprSignalDataWithCachedSignal:%d\n", arg);
     ((void (*)(id, SEL, BOOL))gOrigMgrCpr)(self, _cmd, arg);
 }
+/* The SDK's API completions are `void (^)(NSDictionary *dict, NSError *error)`
+ * (2 args).  v12 used a 3-arg block and segfaulted reading the non-existent
+ * 3rd arg — a 2-arg block is safe whatever the true arity is. */
+static void hooked_mgrFetchDSC(id self, SEL _cmd, BOOL force) {
+    clogf("HOOK -[CYFManager fetchOrRefreshDSC:%d]\n", force);
+    ((void (*)(id, SEL, BOOL))gOrigMgrFetchDSC)(self, _cmd, force);
+}
+static void hooked_mgrDscInitBg(id self, SEL _cmd, id arg) {
+    clogf("HOOK -[CYFManager callDSCOnInitInBackground:]\n");
+    dumpObjC(arg, "  dscInit arg");
+    ((void (*)(id, SEL, id))gOrigMgrDscInitBg)(self, _cmd, arg);
+}
+static void hooked_mgrCfgSignal(id self, SEL _cmd, id sig) {
+    clogf("HOOK -[CYFManager configureDscWithSignal:]\n");
+    dumpObjC(sig, "  dsc signal");
+    ((void (*)(id, SEL, id))gOrigMgrCfgSignal)(self, _cmd, sig);
+}
+static void hooked_setupWebView(id self, SEL _cmd) {
+    clogf("HOOK -[DSCMgr setupWebView]\n");
+    ((void (*)(id, SEL))gOrigSetupWebView)(self, _cmd);
+    dumpIvars(self, "dscMgr-after-setupWebView");
+}
+static void hooked_loadRequest(id self, SEL _cmd, id url, id cprJsUrl, id cprToken) {
+    clogf("HOOK -[DSCMgr loadRequestWithUrl:withCprJsUrl:withCprToken:]\n");
+    dumpObjC(url, "  dsc url");
+    dumpObjC(cprJsUrl, "  cprJsUrl");
+    dumpObjC(cprToken, "  cprToken");
+    ((void (*)(id, SEL, id, id, id))gOrigLoadRequest)(self, _cmd, url, cprJsUrl, cprToken);
+}
+static void hooked_didFinishNav(id self, SEL _cmd, id webView, id nav) {
+    clogf("HOOK -[DSCMgr webView:didFinishNavigation:]\n");
+    dumpObjC(webView, "  webView");
+    dumpObjC(nav, "  navigation");
+    ((void (*)(id, SEL, id, id))gOrigDidFinishNav)(self, _cmd, webView, nav);
+}
+static void hooked_didFinishBmp(id self, SEL _cmd) {
+    clogf("HOOK -[DSCMgr didFinishLoadingBmp]\n");
+    ((void (*)(id, SEL))gOrigDidFinishBmp)(self, _cmd);
+}
+static void hooked_didFinishCpr(id self, SEL _cmd) {
+    clogf("HOOK -[DSCMgr didFinishLoadingCpr]\n");
+    ((void (*)(id, SEL))gOrigDidFinishCpr)(self, _cmd);
+}
+static void hooked_refreshBmp(id self, SEL _cmd) {
+    clogf("HOOK -[DSCMgr refreshBmpServerSignal]\n");
+    ((void (*)(id, SEL))gOrigRefreshBmp)(self, _cmd);
+}
 static void hooked_apiInfo(id self, SEL _cmd, id baseUrl, id jsVersion, BOOL twv, id completion) {
     clogf("API getInfoWithBaseUrl:\n");
     dumpObjC(baseUrl, "  baseUrl");
@@ -418,12 +469,11 @@ static void hooked_apiInfo(id self, SEL _cmd, id baseUrl, id jsVersion, BOOL twv
     id wrapped = nil;
     if (completion) {
         id captured = completion;
-        id block = ^(id data, id response, id error) {
+        id block = ^(id data, id error) {
             clogf("API getInfo completion\n");
             dumpObjC(data, "  getInfo data");
-            dumpObjC(response, "  getInfo response");
             dumpObjC(error, "  getInfo error");
-            ((void (^)(id, id, id))captured)(data, response, error);
+            ((void (^)(id, id))captured)(data, error);
         };
         wrapped = [block copy];
     }
@@ -436,12 +486,11 @@ static void hooked_apiParams(id self, SEL _cmd, id baseUrl, unsigned long type, 
     id wrapped = nil;
     if (completion) {
         id captured = completion;
-        id block = ^(id data, id response, id error) {
+        id block = ^(id data, id error) {
             clogf("API getParams completion type=%lu\n", type);
             dumpObjC(data, "  getParams data");
-            dumpObjC(response, "  getParams response");
             dumpObjC(error, "  getParams error");
-            ((void (^)(id, id, id))captured)(data, response, error);
+            ((void (^)(id, id))captured)(data, error);
         };
         wrapped = [block copy];
     }
@@ -651,6 +700,33 @@ static void installHooks(void) {
     swzInst(gMgr, "buildCprSignalDataWithCachedSignal:", &gOrigMgrCpr, (IMP)hooked_mgrCpr);
     swzInst(gApm, "getInfoWithBaseUrl:withJsVersion:twvMode:withCompletion:", &gOrigApiInfo, (IMP)hooked_apiInfo);
     swzInst(gApm, "getParamsWithBaseUrl:type:withCompletion:", &gOrigApiParams, (IMP)hooked_apiParams);
+    swzInst(gMgr, "fetchOrRefreshDSC:", &gOrigMgrFetchDSC, (IMP)hooked_mgrFetchDSC);
+    swzInst(gMgr, "callDSCOnInitInBackground:", &gOrigMgrDscInitBg, (IMP)hooked_mgrDscInitBg);
+    swzInst(gMgr, "configureDscWithSignal:", &gOrigMgrCfgSignal, (IMP)hooked_mgrCfgSignal);
+    swzInst(gWeb, "setupWebView", &gOrigSetupWebView, (IMP)hooked_setupWebView);
+    swzInst(gWeb, "loadRequestWithUrl:withCprJsUrl:withCprToken:", &gOrigLoadRequest, (IMP)hooked_loadRequest);
+    swzInst(gWeb, "webView:didFinishNavigation:", &gOrigDidFinishNav, (IMP)hooked_didFinishNav);
+    swzInst(gWeb, "didFinishLoadingBmp", &gOrigDidFinishBmp, (IMP)hooked_didFinishBmp);
+    swzInst(gWeb, "didFinishLoadingCpr", &gOrigDidFinishCpr, (IMP)hooked_didFinishCpr);
+    swzInst(gWeb, "refreshBmpServerSignal", &gOrigRefreshBmp, (IMP)hooked_refreshBmp);
+    /* log the exact URLs / HTML the hidden WKWebView loads */
+    Class wk = objc_getClass("WKWebView");
+    static IMP origLoadReq = NULL, origLoadHTML = NULL;
+    if (wk) {
+        Method m1 = class_getInstanceMethod(wk, sel_registerName("loadRequest:"));
+        if (m1) origLoadReq = method_setImplementation(m1, imp_implementationWithBlock(^(id self2, id req) {
+            clogf("WKWebView loadRequest: ");
+            dumpObjC(req, "  request");
+            ((void (*)(id, SEL, id))origLoadReq)(self2, sel_registerName("loadRequest:"), req);
+        }));
+        Method m2 = class_getInstanceMethod(wk, sel_registerName("loadHTMLString:baseURL:"));
+        if (m2) origLoadHTML = method_setImplementation(m2, imp_implementationWithBlock(^(id self2, id html, id base) {
+            clogf("WKWebView loadHTMLString:baseURL: base=");
+            dumpObjC(base, "  baseURL");
+            dumpObjC(html, "  html");
+            ((void (*)(id, SEL, id, id))origLoadHTML)(self2, sel_registerName("loadHTMLString:baseURL:"), html, base);
+        }));
+    }
 }
 
 static void phaseGetVersion(void) {
@@ -766,6 +842,56 @@ static void phaseSensor(int waitSeconds) {
         }
     } @catch (NSException *e) { clogf("getSensorData#3 exception %s\n", [[e reason] UTF8String]); }
 
+    /* let the hidden WKWebView load the edge JS and post its signals back */
+    beat("D:dscwait");
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:10.0]];
+    @try {
+        id sd4 = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
+        dumpObjC(sd4, "getSensorData#4");
+        if ([sd4 isKindOfClass:[NSString class]]) {
+            char tag[64];
+            snprintf(tag, sizeof(tag), "sensor_%03d_after_js.txt", ++gSensorN);
+            saveSample([NSString stringWithUTF8String:tag], (NSString *)sd4);
+        }
+    } @catch (NSException *e) { clogf("getSensorData#4 exception %s\n", [[e reason] UTF8String]); }
+
+    /* dump the DSC manager + its webview/JS-interface objects */
+    beat("D:dscstate");
+    @try {
+        id m2 = ((id (*)(id, SEL))objc_msgSend)((id)gMgr, sel_registerName("sharedManager"));
+        dumpObjC(m2, "manager#2");
+        dumpIvars(m2, "manager");
+        SEL dmSel = sel_registerName("dscManager");
+        if (m2 && [m2 respondsToSelector:dmSel]) {
+            id dscm = ((id (*)(id, SEL))objc_msgSend)(m2, dmSel);
+            dumpObjC(dscm, "dscManager");
+            dumpIvars(dscm, "dscManager");
+            for (NSString *seln in @[@"getBmpSignal", @"getBmpServerSideSignal",
+                                     @"getCurrentCprSignal", @"getCprCfiInfo",
+                                     @"getCprJsUrl", @"getCprToken", @"getTwvPayload",
+                                     @"getDeviceId", @"getOrder"]) {
+                SEL sl = sel_registerName([seln UTF8String]);
+                if (dscm && [dscm respondsToSelector:sl])
+                    dumpObjC(((id (*)(id, SEL))objc_msgSend)(dscm, sl), [seln UTF8String]);
+            }
+            id bi = nil, ci = nil;
+            if ([dscm respondsToSelector:sel_registerName("bmpInterface")]) bi = ((id (*)(id, SEL))objc_msgSend)(dscm, sel_registerName("bmpInterface"));
+            if ([dscm respondsToSelector:sel_registerName("cprInterface")]) ci = ((id (*)(id, SEL))objc_msgSend)(dscm, sel_registerName("cprInterface"));
+            dumpObjC(bi, "bmpInterface");
+            dumpIvars(bi, "bmpInterface");
+            dumpObjC(ci, "cprInterface");
+            dumpIvars(ci, "cprInterface");
+            if (bi && [bi respondsToSelector:sel_registerName("getJsSignal")]) dumpObjC(((id (*)(id, SEL))objc_msgSend)(bi, sel_registerName("getJsSignal")), "bmp getJsSignal");
+            if (ci && [ci respondsToSelector:sel_registerName("getJsSignal")]) dumpObjC(((id (*)(id, SEL))objc_msgSend)(ci, sel_registerName("getJsSignal")), "cpr getJsSignal");
+            if (dscm && [dscm respondsToSelector:sel_registerName("webView")]) {
+                id wv = ((id (*)(id, SEL))objc_msgSend)(dscm, sel_registerName("webView"));
+                dumpObjC(wv, "dsc webView");
+                if (wv && [wv respondsToSelector:sel_registerName("URL")])
+                    dumpObjC(((id (*)(id, SEL))objc_msgSend)(wv, sel_registerName("URL")), "dsc webView.URL");
+            }
+        }
+    } @catch (NSException *e) { clogf("dscstate exception %s\n", [[e reason] UTF8String]); }
+
     /* dump signal holders */
     beat("D:signals");
     @try {
@@ -805,7 +931,7 @@ static void runPhase(int phase) {
     if (phase >= 2) phaseKeys();
     if (phase >= 3) {
         phaseConfigure();
-        phaseSensor(10);
+        phaseSensor(8);
     }
 }
 
