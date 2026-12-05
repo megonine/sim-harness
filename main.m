@@ -111,6 +111,8 @@ static const char *kKeyPEM =
 static int gBuildN = 0;
 static int gSensorN = 0;
 
+static void dumpObjC(id arg, const char *tag);
+
 static void saveSample(NSString *tag, NSString *text) {
     if (!text) return;
     char p[1300];
