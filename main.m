@@ -188,6 +188,144 @@ static IMP gOrigSetupWebView = NULL, gOrigLoadRequest = NULL;
 static IMP gOrigDidFinishNav = NULL, gOrigDidFinishBmp = NULL, gOrigDidFinishCpr = NULL;
 static IMP gOrigRefreshBmp = NULL;
 
+/* ======================================================================
+ * v14 additions: HTTP capture, JS probe, signal injection, state dump.
+ * ====================================================================== */
+static IMP gOrigDataTask = NULL, gOrigDataTaskURL = NULL;
+static IMP gOrigDataTaskPlain = NULL, gOrigDataTaskPlainURL = NULL;
+static IMP gOrigUrlAppend = NULL, gOrigCprUrlAppend = NULL;
+static IMP gOrigFailNav = NULL, gOrigFailProvNav = NULL, gOrigProcTerm = NULL;
+static NSString *gSSS = nil;          /* latest edge-issued serversidesignal */
+static NSString *gCprTokenSeen = nil, *gCprJsUrlSeen = nil, *gCprSignalSeen = nil;
+static NSString *gBmpJsUrlSeen = nil, *gCprJsUrlFull = nil;
+static NSString *gDscUrlSeen = nil;
+static int gJsMsgN = 0;
+
+static void appendLogFile(const char *name, NSString *line) {
+    if (!line) return;
+    char p[1300];
+    snprintf(p, sizeof(p), "%s/%s", gDocsPath, name);
+    FILE *f = fopen(p, "a");
+    if (!f) return;
+    const char *c = [line UTF8String];
+    if (c) fwrite(c, 1, strlen(c), f);
+    fputc('\n', f);
+    fclose(f);
+}
+
+static void logRequest(id req, const char *tag) {
+    if (!req) return;
+    @try {
+        NSString *u = nil, *m = nil;
+        id hdr = nil, body = nil;
+        if ([req respondsToSelector:@selector(URL)]) u = [[req URL] absoluteString];
+        if ([req respondsToSelector:@selector(HTTPMethod)]) m = [req HTTPMethod];
+        if ([req respondsToSelector:@selector(allHTTPHeaderFields)]) hdr = [req allHTTPHeaderFields];
+        if ([req respondsToSelector:@selector(HTTPBody)]) body = [req HTTPBody];
+        clogf("HTTP[%s] %s %s\n", tag, m ? [m UTF8String] : "(nil)", u ? [u UTF8String] : "(nil)");
+        if (hdr) { clogf("HTTP[%s] headers=", tag); clogs([hdr description]); }
+        if (body) {
+            NSString *bs = [[[NSString alloc] initWithData:body encoding:NSUTF8StringEncoding] autorelease];
+            clogf("HTTP[%s] bodyLen=%lu body=", tag, (unsigned long)[body length]);
+            clogs(bs ? bs : @"(binary)");
+        }
+        appendLogFile("http.log", [NSString stringWithFormat:@"REQ %@ %@ %@", m ?: @"", u ?: @"", hdr ?: @""]);
+    } @catch (NSException *e) { clogf("HTTP req exception %s\n", [[e reason] UTF8String]); }
+}
+
+static void logResponse(id resp, id data, id err, const char *tag) {
+    @try {
+        NSString *line = [NSString stringWithFormat:@"RESP %@", tag];
+        if ([resp isKindOfClass:[NSHTTPURLResponse class]]) {
+            NSHTTPURLResponse *h = (NSHTTPURLResponse *)resp;
+            NSString *u = [[h URL] absoluteString];
+            clogf("HTTP[%s] status=%ld url=%s\n", tag, (long)[h statusCode], u ? [u UTF8String] : "(nil)");
+            line = [line stringByAppendingFormat:@" %ld %@", (long)[h statusCode], u ?: @""];
+            clogf("HTTP[%s] respHeaders=", tag); clogs([[h allHeaderFields] description]);
+        } else if (resp) {
+            clogf("HTTP[%s] resp=", tag); clogs([resp description]);
+        }
+        if (data) {
+            NSString *s = [[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] autorelease];
+            clogf("HTTP[%s] respLen=%lu body=", tag, (unsigned long)[data length]);
+            clogs(s ?: @"(binary)");
+            line = [line stringByAppendingFormat:@" len=%lu body=%@", (unsigned long)[data length], s ?: @"(binary)"];
+        }
+        if (err) { clogf("HTTP[%s] error=", tag); clogs([err description]); }
+        appendLogFile("http.log", line);
+    } @catch (NSException *e) { clogf("HTTP resp exception %s\n", [[e reason] UTF8String]); }
+}
+
+static id hooked_dataTask(id self, SEL _cmd, id req, id completion) {
+    logRequest(req, "DATA");
+    id wrapped = nil;
+    if (completion) {
+        id captured = completion;
+        id block = ^(id data, id resp, id err) {
+            logResponse(resp, data, err, "DATA");
+            ((void (^)(id, id, id))captured)(data, resp, err);
+        };
+        wrapped = [block copy]; /* intentional leak: callee stores it after return */
+    }
+    return ((id (*)(id, SEL, id, id))gOrigDataTask)(self, _cmd, req, wrapped ? wrapped : completion);
+}
+static id hooked_dataTaskURL(id self, SEL _cmd, id url, id completion) {
+    @try { clogf("HTTP[URLTASK] %s\n", [[url description] UTF8String]); } @catch (NSException *e) {}
+    id wrapped = nil;
+    if (completion) {
+        id captured = completion;
+        id block = ^(id data, id resp, id err) {
+            logResponse(resp, data, err, "URLTASK");
+            ((void (^)(id, id, id))captured)(data, resp, err);
+        };
+        wrapped = [block copy];
+    }
+    return ((id (*)(id, SEL, id, id))gOrigDataTaskURL)(self, _cmd, url, wrapped ? wrapped : completion);
+}
+static id hooked_dataTaskPlain(id self, SEL _cmd, id req) {
+    logRequest(req, "DATA-PLAIN");
+    return ((id (*)(id, SEL, id))gOrigDataTaskPlain)(self, _cmd, req);
+}
+static id hooked_dataTaskPlainURL(id self, SEL _cmd, id url) {
+    @try { clogf("HTTP[URLTASK-PLAIN] %s\n", [[url description] UTF8String]); } @catch (NSException *e) {}
+    return ((id (*)(id, SEL, id))gOrigDataTaskPlainURL)(self, _cmd, url);
+}
+
+static id hooked_urlAppend(id self, SEL _cmd, id base) {
+    id r = ((id (*)(id, SEL, id))gOrigUrlAppend)(self, _cmd, base);
+    clogf("URLBUILD[bmp] base="); clogs(base ? [base description] : @"(nil)");
+    clogf("URLBUILD[bmp] result="); clogs(r ? [r description] : @"(nil)");
+    if ([r isKindOfClass:[NSURL class]]) gBmpJsUrlSeen = [[(NSURL *)r absoluteString] copy];
+    else if ([r isKindOfClass:[NSString class]]) gBmpJsUrlSeen = [(NSString *)r copy];
+    appendLogFile("urlbuild.log", [NSString stringWithFormat:@"BMP base=%@ result=%@", base, r]);
+    return r;
+}
+static id hooked_cprUrlAppend(id self, SEL _cmd, id qp, id jsURL, id token) {
+    id r = ((id (*)(id, SEL, id, id, id))gOrigCprUrlAppend)(self, _cmd, qp, jsURL, token);
+    clogf("URLBUILD[cpr] qp="); clogs(qp ? [qp description] : @"(nil)");
+    clogf("URLBUILD[cpr] jsURL="); clogs(jsURL ? [jsURL description] : @"(nil)");
+    clogf("URLBUILD[cpr] token="); clogs(token ? [token description] : @"(nil)");
+    clogf("URLBUILD[cpr] result="); clogs(r ? [r description] : @"(nil)");
+    if ([r isKindOfClass:[NSURL class]]) gCprJsUrlFull = [[(NSURL *)r absoluteString] copy];
+    appendLogFile("urlbuild.log", [NSString stringWithFormat:@"CPR qp=%@ js=%@ tok=%@ result=%@", qp, jsURL, token, r]);
+    return r;
+}
+static void hooked_failNav(id self, SEL _cmd, id wv, id nav, id err) {
+    clogf("WEBVIEW didFailNavigation err="); clogs(err ? [err description] : @"(nil)");
+    appendLogFile("webview_errors.log", [NSString stringWithFormat:@"didFailNavigation %@", err]);
+    ((void (*)(id, SEL, id, id, id))gOrigFailNav)(self, _cmd, wv, nav, err);
+}
+static void hooked_failProvNav(id self, SEL _cmd, id wv, id nav, id err) {
+    clogf("WEBVIEW didFailProvisionalNavigation err="); clogs(err ? [err description] : @"(nil)");
+    appendLogFile("webview_errors.log", [NSString stringWithFormat:@"didFailProvisionalNavigation %@", err]);
+    ((void (*)(id, SEL, id, id, id))gOrigFailProvNav)(self, _cmd, wv, nav, err);
+}
+static void hooked_procTerm(id self, SEL _cmd, id wv) {
+    clogf("WEBVIEW webContentProcessDidTerminate\n");
+    appendLogFile("webview_errors.log", @"webContentProcessDidTerminate");
+    ((void (*)(id, SEL, id))gOrigProcTerm)(self, _cmd, wv);
+}
+
 
 static IMP gOrigEncryptKey = NULL;
 static id hooked_encryptKey(id self, SEL _cmd, id data, void *key, BOOL isSign, NSError **err) {
@@ -402,6 +540,7 @@ static void hooked_mgrInitDSC(id self, SEL _cmd, id app, id sig) {
     clogf("MGR initializeDSCManagerWithApp:bmpServerSideSignal:\n");
     dumpObjC(app, "  app");
     dumpObjC(sig, "  bmpServerSideSignal");
+    if ([sig isKindOfClass:[NSString class]]) { [gSSS release]; gSSS = [(NSString *)sig copy]; clogf("captured gSSS len=%lu\n", (unsigned long)[gSSS length]); }
     ((void (*)(id, SEL, id, id))gOrigMgrInitDSC)(self, _cmd, app, sig);
 }
 static void hooked_mgrCfgDSC(id self, SEL _cmd, id url, id sig) {
@@ -478,7 +617,8 @@ static void hooked_apiInfo(id self, SEL _cmd, id baseUrl, id jsVersion, BOOL twv
         wrapped = [block copy];
     }
     ((void (*)(id, SEL, id, id, BOOL, id))gOrigApiInfo)(self, _cmd, baseUrl, jsVersion, twv, wrapped ? wrapped : completion);
-    if (wrapped) [wrapped release];
+    /* v14: do NOT release - the SDK keeps using the block after return */
+    (void)wrapped;
 }
 static void hooked_apiParams(id self, SEL _cmd, id baseUrl, unsigned long type, id completion) {
     clogf("API getParamsWithBaseUrl:type=%lu\n", type);
@@ -495,7 +635,8 @@ static void hooked_apiParams(id self, SEL _cmd, id baseUrl, unsigned long type, 
         wrapped = [block copy];
     }
     ((void (*)(id, SEL, id, unsigned long, id))gOrigApiParams)(self, _cmd, baseUrl, type, wrapped ? wrapped : completion);
-    if (wrapped) [wrapped release];
+    /* v14: do NOT release - the SDK keeps using the block after return */
+    (void)wrapped;
 }
 
 
@@ -709,6 +850,20 @@ static void installHooks(void) {
     swzInst(gWeb, "didFinishLoadingBmp", &gOrigDidFinishBmp, (IMP)hooked_didFinishBmp);
     swzInst(gWeb, "didFinishLoadingCpr", &gOrigDidFinishCpr, (IMP)hooked_didFinishCpr);
     swzInst(gWeb, "refreshBmpServerSignal", &gOrigRefreshBmp, (IMP)hooked_refreshBmp);
+    /* ---- v14: URL builders, navigation failures ---- */
+    swzInst(gWeb, "urlByAppendingTheQueryParams:", &gOrigUrlAppend, (IMP)hooked_urlAppend);
+    swzInst(gWeb, "cprUrlByAppendingTheQueryParams:withJsURL:withToken:", &gOrigCprUrlAppend, (IMP)hooked_cprUrlAppend);
+    swzInst(gWeb, "webView:didFailNavigation:withError:", &gOrigFailNav, (IMP)hooked_failNav);
+    swzInst(gWeb, "webView:didFailProvisionalNavigation:withError:", &gOrigFailProvNav, (IMP)hooked_failProvNav);
+    swzInst(gWeb, "webViewWebContentProcessDidTerminate:", &gOrigProcTerm, (IMP)hooked_procTerm);
+    /* ---- v14: every SDK HTTP request/response ---- */
+    {
+        Class sess = objc_getClass("NSURLSession");
+        swzInst(sess, "dataTaskWithRequest:completionHandler:", &gOrigDataTask, (IMP)hooked_dataTask);
+        swzInst(sess, "dataTaskWithURL:completionHandler:", &gOrigDataTaskURL, (IMP)hooked_dataTaskURL);
+        swzInst(sess, "dataTaskWithRequest:", &gOrigDataTaskPlain, (IMP)hooked_dataTaskPlain);
+        swzInst(sess, "dataTaskWithURL:", &gOrigDataTaskPlainURL, (IMP)hooked_dataTaskPlainURL);
+    }
     /* log the exact URLs / HTML the hidden WKWebView loads */
     Class wk = objc_getClass("WKWebView");
     static IMP origLoadReq = NULL, origLoadHTML = NULL;
@@ -844,7 +999,7 @@ static void phaseSensor(int waitSeconds) {
 
     /* let the hidden WKWebView load the edge JS and post its signals back */
     beat("D:dscwait");
-    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:10.0]];
+    [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:3.0]];
     @try {
         id sd4 = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
         dumpObjC(sd4, "getSensorData#4");
@@ -924,6 +1079,274 @@ static void phaseSensor(int waitSeconds) {
     dumpDefaults();
 }
 
+
+/* ======================================================================
+ * v14: signal injection + JS probe + state dump
+ * ====================================================================== */
+@interface DSJSHandler : NSObject <WKScriptMessageHandler>
+@end
+@implementation DSJSHandler
+- (void)userContentController:(WKUserContentController *)ucc didReceiveScriptMessage:(WKScriptMessage *)m {
+    NSString *n = nil;
+    id body = nil;
+    @try { n = [m name]; body = [m body]; } @catch (NSException *e) {}
+    gJsMsgN++;
+    clogf("JSCAP[%s] ", n ? [n UTF8String] : "?");
+    clogs(body ? [body description] : @"(nil)");
+    appendLogFile("js_messages.log", [NSString stringWithFormat:@"%@\t%@", n ?: @"?", body ?: @"(nil)"]);
+}
+@end
+
+static NSString *kCaptureJS =
+    @"(function(){"
+    @"window.__dsh_msgs=[]; window.__dsh_err=null;"
+    @"try{"
+    @"  var rec=function(name,msg){ try{ window.__dsh_msgs.push({h:name,b:(typeof msg==='string'?msg:JSON.stringify(msg))}); }catch(e){ window.__dsh_msgs.push({h:name,b:'<unserializable>'}); } };"
+    @"  var realWk=window.webkit;"
+    @"  var mhProxy=new Proxy({},{ get:function(t,k){ if(typeof k!=='string') return undefined; var f=function(m){ rec(k,m); }; f.postMessage=f; return f; }, has:function(){ return true; } });"
+    @"  try{ Object.defineProperty(window,'webkit',{ get:function(){ return {messageHandlers:mhProxy}; }, configurable:true }); }catch(e){ window.__dsh_err='defineProperty:'+e; }"
+    @"  try{ if(realWk){ for(var k in realWk.messageHandlers){ rec('REALKEY',k); } } }catch(e){}"
+    @"}catch(e){ window.__dsh_err=String(e); }"
+    @"window.addEventListener('error',function(e){ try{ window.__dsh_msgs.push({h:'WERR',b:String(e.message)+' @'+e.filename+':'+e.lineno}); }catch(x){} });"
+    @"window.addEventListener('unhandledrejection',function(e){ try{ window.__dsh_msgs.push({h:'REJ',b:String(e.reason)}); }catch(x){} });"
+    @"})();";
+
+static void saveDefaultsJson(void) {
+    NSMutableString *out = [NSMutableString string];
+    [out appendString:@"{\n"];
+    NSMutableArray *suites = [NSMutableArray arrayWithObject:@"standard"];
+    [suites addObjectsFromArray:@[@"com.akamai.botman.defaults", @"com.akamai.bap",
+                                  @"com.akamai.botman", @"com.akamai.botman.sensordatacache",
+                                  @"com.fedex.mobile.home"]];
+    for (NSString *suite in suites) {
+        NSDictionary *d = nil;
+        if ([suite isEqualToString:@"standard"]) d = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation];
+        else { NSUserDefaults *u = [[NSUserDefaults alloc] initWithSuiteName:suite];
+               if (u) { d = [u dictionaryRepresentation]; [u release]; } }
+        [out appendFormat:@" %@: {\n", suite];
+        for (id k in [[d allKeys] sortedArrayUsingSelector:@selector(compare:)]) {
+            id v = [d objectForKey:k];
+            NSString *vs = nil;
+            if ([v isKindOfClass:[NSData class]])
+                vs = [NSString stringWithFormat:@"<base64 %@>", [(NSData *)v base64EncodedStringWithOptions:0]];
+            else vs = [v description];
+            [out appendFormat:@"   \"%@\": \"%@\",\n", k, vs];
+        }
+        [out appendString:@" },\n"];
+    }
+    [out appendString:@"}\n"];
+    saveSample(@"defaults.json", out);
+    clogf("defaults.json written (%lu bytes)\n", (unsigned long)[out length]);
+}
+
+static void dumpKeychain(void) {
+    NSArray *classes = @[(id)kSecClassGenericPassword, (id)kSecClassInternetPassword,
+                         (id)kSecClassKey, (id)kSecClassCertificate];
+    NSMutableString *out = [NSMutableString string];
+    int n = 0;
+    for (id cls in classes) {
+        NSDictionary *q = [NSDictionary dictionaryWithObjectsAndKeys:
+            cls, (id)kSecClass,
+            (id)kCFBooleanTrue, (id)kSecReturnAttributes,
+            (id)kCFBooleanTrue, (id)kSecReturnData,
+            (id)kSecMatchLimitAll, (id)kSecMatchLimit, nil];
+        CFTypeRef res = NULL;
+        OSStatus st = SecItemCopyMatching((CFDictionaryRef)q, &res);
+        clogf("KEYCHAIN class=%s status=%d\n", [[cls description] UTF8String], (int)st);
+        [out appendFormat:@"class %@ status %d\n", [cls description], (int)st];
+        if (st == errSecSuccess && res) {
+            NSArray *items = CFGetTypeID(res) == CFArrayGetTypeID()
+                ? (NSArray *)res : [NSArray arrayWithObject:(id)res];
+            for (id it in items) {
+                [out appendFormat:@"  %@\n", [it description]];
+                n++;
+            }
+            CFRelease(res);
+        }
+        if (st == errSecSuccess && n > 200) break;
+    }
+    saveSample(@"keychain.txt", out);
+    clogf("keychain.txt written entries=%d\n", n);
+}
+
+static void phaseInjectSignals(void) {
+    beat("E:inject");
+    @try {
+        id snap = nil;
+        if (gSnap && [gSnap respondsToSelector:sel_registerName("sharedInstance")])
+            snap = ((id (*)(id, SEL))objc_msgSend)((id)gSnap, sel_registerName("sharedInstance"));
+        dumpObjC(snap, "snapshot#pre");
+        dumpIvars(snap, "snapshot#pre");
+        id data = nil;
+        if (snap && [snap respondsToSelector:sel_registerName("get")])
+            data = ((id (*)(id, SEL))objc_msgSend)(snap, sel_registerName("get"));
+        dumpObjC(data, "snapshot.get");
+        NSString *sss = @"SENTINEL-BMP-SSS-0001-AAAAAAAAAAAAAAAAAAAAAAAA";
+        NSString *tok = @"SENTINEL-CPR-TOKEN-0002";
+        NSString *cfi = @"SENTINEL-CPR-CFI-0003";
+        NSString *twv = @"SENTINEL-TWV-0004";
+        NSString *cpr = @"SENTINEL-CPR-SIGNAL-0005";
+        /* (a) individual setters on the cache object */
+        if (snap) {
+            SEL s = sel_registerName("setBmpServerSideSignal:");
+            if ([snap respondsToSelector:s]) { ((void (*)(id, SEL, id))objc_msgSend)(snap, s, sss); clogf("inject setBmpServerSideSignal\n"); }
+            s = sel_registerName("setCprToken:");
+            if ([snap respondsToSelector:s]) { ((void (*)(id, SEL, id))objc_msgSend)(snap, s, tok); clogf("inject setCprToken\n"); }
+            s = sel_registerName("setCprCfiInfo:");
+            if ([snap respondsToSelector:s]) { ((void (*)(id, SEL, id))objc_msgSend)(snap, s, cfi); clogf("inject setCprCfiInfo\n"); }
+            s = sel_registerName("setTwvEncryptedPayload:");
+            if ([snap respondsToSelector:s]) { ((void (*)(id, SEL, id))objc_msgSend)(snap, s, twv); clogf("inject setTwvEncryptedPayload\n"); }
+        }
+        /* (b) DSC webview manager current* setters */
+        id mgr = ((id (*)(id, SEL))objc_msgSend)((id)gMgr, sel_registerName("sharedManager"));
+        id dscm = nil;
+        if (mgr && [mgr respondsToSelector:sel_registerName("dscManager")])
+            dscm = ((id (*)(id, SEL))objc_msgSend)(mgr, sel_registerName("dscManager"));
+        dumpObjC(dscm, "dscManager#inject");
+        dumpIvars(dscm, "dscManager#inject");
+        if (dscm) {
+            SEL s = sel_registerName("setCurrentBmpServerSignal:");
+            if ([dscm respondsToSelector:s]) { ((void (*)(id, SEL, id))objc_msgSend)(dscm, s, sss); clogf("inject dsc setCurrentBmpServerSignal\n"); }
+            s = sel_registerName("setCurrentCprSignal:");
+            if ([dscm respondsToSelector:s]) { ((void (*)(id, SEL, id))objc_msgSend)(dscm, s, cpr); clogf("inject dsc setCurrentCprSignal\n"); }
+            s = sel_registerName("setCurrentCprToken:");
+            if ([dscm respondsToSelector:s]) { ((void (*)(id, SEL, id))objc_msgSend)(dscm, s, tok); clogf("inject dsc setCurrentCprToken\n"); }
+            s = sel_registerName("setCurrentCprCfiInfo:");
+            if ([dscm respondsToSelector:s]) { ((void (*)(id, SEL, id))objc_msgSend)(dscm, s, cfi); clogf("inject dsc setCurrentCprCfiInfo\n"); }
+            s = sel_registerName("setCurrentTwvPayload:");
+            if ([dscm respondsToSelector:s]) { ((void (*)(id, SEL, id))objc_msgSend)(dscm, s, twv); clogf("inject dsc setCurrentTwvPayload\n"); }
+        }
+        /* (c) full 5-arg cache set (needs the base snapshot dict) */
+        SEL s5 = sel_registerName("set:andBmpServerSignal:andCprToken:andCprCfiInfo:andTwvPayload:");
+        if (snap && [snap respondsToSelector:s5]) {
+            ((void (*)(id, SEL, id, id, id, id, id))objc_msgSend)(snap, s5, data, sss, tok, cfi, twv);
+            clogf("inject set5 done\n");
+        } else clogf("inject set5 missing\n");
+        /* (d) read back what the SDK reports */
+        if (dscm) {
+            for (NSString *seln in @[@"getBmpServerSideSignal", @"getBmpSignal", @"getCurrentCprSignal",
+                                     @"getCprCfiInfo", @"getCprToken", @"getTwvPayload", @"getDeviceId"]) {
+                SEL sl = sel_registerName([seln UTF8String]);
+                if ([dscm respondsToSelector:sl])
+                    dumpObjC(((id (*)(id, SEL))objc_msgSend)(dscm, sl), [seln UTF8String]);
+            }
+        }
+        if (snap) {
+            for (NSString *seln in @[@"getBmpServerSignal", @"getCprToken", @"getCprCfiInfo",
+                                     @"getTwvEncryptedPayload", @"getCurrentSSHash"]) {
+                SEL sl = sel_registerName([seln UTF8String]);
+                if ([snap respondsToSelector:sl])
+                    dumpObjC(((id (*)(id, SEL))objc_msgSend)(snap, sl), [seln UTF8String]);
+            }
+        }
+        /* (e) build fresh sensors and save */
+        id sd = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
+        dumpObjC(sd, "getSensorData#inject");
+        if ([sd isKindOfClass:[NSString class]]) saveSample(@"sensor_inject_A.txt", (NSString *)sd);
+        if (mgr) {
+            SEL bs = sel_registerName("buildSensorData");
+            if ([mgr respondsToSelector:bs]) {
+                id b = ((id (*)(id, SEL))objc_msgSend)(mgr, bs);
+                dumpObjC(b, "buildSensorData#injectA");
+                if ([b isKindOfClass:[NSString class]]) saveSample(@"build_inject_A.txt", (NSString *)b);
+            }
+        }
+        /* (f) second injection round with distinct values to confirm slot mapping */
+        if (dscm) {
+            SEL s = sel_registerName("setCurrentBmpServerSignal:");
+            if ([dscm respondsToSelector:s]) ((void (*)(id, SEL, id))objc_msgSend)(dscm, s, @"SENTINEL-BMP-SSS-ROUND2");
+            s = sel_registerName("setCurrentCprSignal:");
+            if ([dscm respondsToSelector:s]) ((void (*)(id, SEL, id))objc_msgSend)(dscm, s, @"SENTINEL-CPR-SIGNAL-ROUND2");
+            s = sel_registerName("setCurrentCprToken:");
+            if ([dscm respondsToSelector:s]) ((void (*)(id, SEL, id))objc_msgSend)(dscm, s, @"SENTINEL-CPR-TOKEN-ROUND2");
+        }
+        sd = ((id (*)(id, SEL))objc_msgSend)((id)gMon, sel_registerName("getSensorData"));
+        dumpObjC(sd, "getSensorData#inject2");
+        if ([sd isKindOfClass:[NSString class]]) saveSample(@"sensor_inject_B.txt", (NSString *)sd);
+    } @catch (NSException *e) { clogf("inject exception %s\n", [[e reason] UTF8String]); }
+}
+
+static void phaseJsProbe(void) {
+    beat("F:jsprobe");
+    @try {
+        id mgr = ((id (*)(id, SEL))objc_msgSend)((id)gMgr, sel_registerName("sharedManager"));
+        id dscm = nil;
+        if (mgr && [mgr respondsToSelector:sel_registerName("dscManager")])
+            dscm = ((id (*)(id, SEL))objc_msgSend)(mgr, sel_registerName("dscManager"));
+        dumpObjC(dscm, "dscManager#jsprobe");
+        dumpIvars(dscm, "dscManager#jsprobe");
+        id wv = nil;
+        if (dscm && [dscm respondsToSelector:sel_registerName("webView")])
+            wv = ((id (*)(id, SEL))objc_msgSend)(dscm, sel_registerName("webView"));
+        dumpObjC(wv, "dscWebView#jsprobe");
+        if (wv) {
+            @try {
+                id cfg = ((id (*)(id, SEL))objc_msgSend)(wv, sel_registerName("configuration"));
+                dumpObjC(cfg, "webviewConfiguration");
+                if (cfg && [cfg respondsToSelector:sel_registerName("userContentController")]) {
+                    id ucc = ((id (*)(id, SEL))objc_msgSend)(cfg, sel_registerName("userContentController"));
+                    dumpObjC(ucc, "userContentController");
+                    dumpIvars(ucc, "userContentController");
+                }
+                id u = ((id (*)(id, SEL))objc_msgSend)(wv, sel_registerName("URL"));
+                dumpObjC(u, "dscWebView.URL");
+            } @catch (NSException *e) { clogf("wv dump exc %s\n", [[e reason] UTF8String]); }
+        }
+        NSString *base = @"https://api.fedex.com/_sec/sdk_challenge.js";
+        NSString *jsUrl = nil;
+        @try {
+            if (dscm && [dscm respondsToSelector:sel_registerName("urlByAppendingTheQueryParams:")])
+                jsUrl = ((id (*)(id, SEL, id))objc_msgSend)(dscm, sel_registerName("urlByAppendingTheQueryParams:"), base);
+        } @catch (NSException *e) { clogf("uribuild exc %s\n", [[e reason] UTF8String]); }
+        dumpObjC(jsUrl, "SDK-bmp-js-url");
+        if (!jsUrl || ![jsUrl isKindOfClass:[NSString class]] || [jsUrl length] < 10) {
+            jsUrl = [NSString stringWithFormat:@"%@?os=ios&sdkVersion=4.2.0&deviceId=%@&serverSideSignal=%@&token=%@",
+                     base, [[NSUUID UUID] UUIDString], gSSS ?: @"", gCprTokenSeen ?: @""];
+            clogf("JSPROBE using constructed url\n");
+        }
+        if (gBmpJsUrlSeen) { clogf("JSPROBE sdk builder seen="); clogs(gBmpJsUrlSeen); }
+        clogf("JSPROBE load "); clogs(jsUrl);
+        WKWebViewConfiguration *cfg = [[[WKWebViewConfiguration alloc] init] autorelease];
+        @try { cfg.websiteDataStore = [WKWebsiteDataStore nonPersistentDataStore]; } @catch (NSException *e) {}
+        WKUserContentController *ucc = [[[WKUserContentController alloc] init] autorelease];
+        DSJSHandler *h = [[[DSJSHandler alloc] init] autorelease];
+        for (NSString *n in @[@"bmp", @"cpr", @"jsBridge", @"bmpSignal", @"cprSignal",
+                              @"akamaiBMP", @"akamaiCPR", @"dsc", @"tokens", @"signals"]) {
+            @try { [ucc addScriptMessageHandler:h name:n]; } @catch (NSException *e) {}
+        }
+        WKUserScript *us = [[[WKUserScript alloc] initWithSource:kCaptureJS
+                                                   injectionTime:WKUserScriptInjectionTimeAtDocumentStart
+                                                forMainFrameOnly:NO] autorelease];
+        [ucc addUserScript:us];
+        cfg.userContentController = ucc;
+        static WKWebView *jsView = nil;
+        jsView = [[WKWebView alloc] initWithFrame:CGRectMake(0, 0, 320, 240) configuration:cfg];
+        NSURL *u = [NSURL URLWithString:jsUrl];
+        if (!u) { clogf("JSPROBE bad url, falling back\n"); u = [NSURL URLWithString:base]; }
+        [(WKWebView *)jsView loadRequest:[NSURLRequest requestWithURL:u]];
+        [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:12.0]];
+        @try {
+            [(WKWebView *)jsView evaluateJavaScript:
+                @"JSON.stringify({msgs:window.__dsh_msgs||[],err:window.__dsh_err||null,href:location.href,"
+                @"title:(document.title||''),types:(function(){var o=[];try{var mh=window.webkit&&window.webkit.messageHandlers;for(var k in mh)o.push(k);}catch(e){o.push('err:'+e);}return o;})()})"
+                completionHandler:^(id res, NSError *err) {
+                    clogf("JSPROBE result="); clogs(res ? [res description] : @"(nil)");
+                    if (err) { clogf("JSPROBE evalerr="); clogs([err description]); }
+                    if ([res isKindOfClass:[NSString class]]) appendLogFile("js_probe_result.json", (NSString *)res);
+                }];
+        } @catch (NSException *e) { clogf("JSPROBE eval exc %s\n", [[e reason] UTF8String]); }
+        [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:3.0]];
+        clogf("JSPROBE captured=%d\n", gJsMsgN);
+        /* also load the same URL inside the SDK's own webview so its interfaces fire */
+        if (wv && [wv isKindOfClass:objc_getClass("WKWebView")]) {
+            clogf("JSPROBE forcing SDK webview load\n");
+            @try { [(WKWebView *)wv loadRequest:[NSURLRequest requestWithURL:u]]; } @catch (NSException *e) {}
+            [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:8.0]];
+            [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:2.0]];
+        }
+    } @catch (NSException *e) { clogf("jsprobe exception %s\n", [[e reason] UTF8String]); }
+}
+
 static void runPhase(int phase) {
     loadFramework();
     installHooks();
@@ -931,7 +1354,13 @@ static void runPhase(int phase) {
     if (phase >= 2) phaseKeys();
     if (phase >= 3) {
         phaseConfigure();
-        phaseSensor(8);
+        phaseSensor(6);
+        saveDefaultsJson();
+        dumpKeychain();
+        phaseJsProbe();
+        phaseInjectSignals();
+        saveDefaultsJson();
+        dumpKeychain();
     }
 }
 
