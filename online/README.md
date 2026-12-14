@@ -145,8 +145,7 @@ No live replay/probing command was run or added. A previously published
 credential remains in Git history; removing a literal from HEAD does not revoke
 it or rewrite history.
 
-The online tests can be run locally without triggering the existing production-
-connected workflows. The Windows test run does not establish native BMB build
+The online tests run locally. The Windows test run does not establish native BMB build
 or runtime compatibility.
 
 ## Retained run lifecycle checks
@@ -201,20 +200,34 @@ and integration verification, rather than the device reference's hash.
 
 ## `sim-harness4.3` branch workflow
 
-The `sim-harness4.3` branch names its simulator workflow `sim-harness4.3`.
-It runs the Python inspector tests and invokes the exact build preflight before
-any native build or simulator step. The preflight's nonzero exit propagates
-through `tee` using `pipefail`, stopping later steps. Its JSON and text diagnostics
-are uploaded as `sim-harness4.3-preflight` with seven-day retention. SDK binaries,
-sensor samples, defaults and network bodies are excluded from that upload.
+The `sim-harness4.3` workflow is dedicated to the UPS 4.3 input. Set repository
+variable `UPS43_PACKAGE_URL` or the manual dispatch input `ups43_package_url`
+to an HTTPS location for the supplied UPS IPA or its exact framework subset.
+An absent source produces a diagnostic error. There is no fallback download.
 
-The download URL remains the historical package location. Its current contents
-have not been verified as 4.3.0. A package identifying 4.2.0 is rejected by the
-pinned identity checks. The exact local 4.3.0 device reference also fails this
-simulator preflight, even on macOS, because it declares the device platform.
-The branch therefore provides a CI diagnostic result with the currently known
-inputs; it is not a successful 4.3.0 simulator or sensor execution. The simulator
-workflow no longer invokes `patch_sim.py` to change platform metadata.
+`online.prepare_ups43` verifies the original IPA SHA-256 before selecting its
+framework. A framework-only ZIP must contain exactly the four files listed in
+[`reference/ups43_source.json`](reference/ups43_source.json), under
+`AkamaiBAP.framework/`. Each member's size and SHA-256 must match before staging.
+Duplicate, extra, symlinked or encrypted package members are rejected. The
+destination must be new, so existing files cannot be overwritten. The exact
+source IPA and framework hashes are preserved in the diagnostic output.
+
+To prepare the existing local input:
+
+```powershell
+python -m online.prepare_ups43 reference/UPS_v10.37.1-AppAssassin.ipa new-staging/AkamaiBAP.framework
+python -m online.build_preflight new-staging/AkamaiBAP.framework --target simulator
+```
+
+The workflow runs tests, stages that pinned source, and evaluates the simulator
+preflight. Its JSON and text diagnostics upload as `ups43-preflight` with
+seven-day retention. No SDK binary is published by these steps. The supplied
+device framework passes identity checks but fails the simulator declaration gate.
+Mac tooling is available on the GitHub runner; a native 4.3 runtime result is
+still unverified. The legacy FedEx/control native build, request and simulator
+steps have been removed from this UPS diagnostic workflow. Historical source
+and captured artifacts remain available for comparison.
 
 Both workflows use the same `bmb-ios-runner` concurrency group across branches,
 with `queue: max` and `cancel-in-progress: false`. Probe jobs additionally form

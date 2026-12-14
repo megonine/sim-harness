@@ -1,0 +1,29 @@
+{
+  "source": "UPS_v10.37.1-AppAssassin.ipa",
+  "ipa_sha256": "71550b32575b4608c9758351370885236549b866b8f9c28434ce8f556c379aaf",
+  "ipa_framework_prefix": "Payload/UPSMobile.app/Frameworks/AkamaiBAP.framework/",
+  "package_framework_prefix": "AkamaiBAP.framework/",
+  "bundle_version": "4.3.0",
+  "files": [
+    {
+      "path": "AkamaiBAP",
+      "bytes": 990384,
+      "sha256": "ae2ed59fcd5b8d850e57918803df81cca81429c8cdbc04143baf7b33f5899d00"
+    },
+    {
+      "path": "Info.plist",
+      "bytes": 888,
+      "sha256": "8344f94f56f1dc780b3d169bfe1870c394eb08b689032b9c940a8eac4af098be"
+    },
+    {
+      "path": "PrivacyInfo.xcprivacy",
+      "bytes": 1758,
+      "sha256": "458dd385f72123c0a6ab3d7ad1606441c1f5dcc7296ffbbfe29f96a2f8499526"
+    },
+    {
+      "path": "_CodeSignature/CodeResources",
+      "bytes": 3028,
+      "sha256": "059264b8db2372a35cb90551ed06e8bd2037790e837f78c4c9cf3e8c678e26bb"
+    }
+  ]
+}
