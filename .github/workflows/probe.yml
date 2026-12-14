@@ -2,24 +2,37 @@ name: probe
 on:
   workflow_dispatch:
   push:
+concurrency:
+  group: bmb-ios-runner
+  queue: max
+  cancel-in-progress: false
+
 jobs:
   m13:
     runs-on: macos-13
     steps:
       - run: uname -m; sw_vers
   m14:
+    needs: m13
+    if: ${{ always() }}
     runs-on: macos-14
     steps:
       - run: uname -m; sw_vers
   m15:
+    needs: m14
+    if: ${{ always() }}
     runs-on: macos-15
     steps:
       - run: uname -m; sw_vers
   mlatest:
+    needs: m15
+    if: ${{ always() }}
     runs-on: macos-latest
     steps:
       - run: uname -m; sw_vers
   m14arm:
+    needs: mlatest
+    if: ${{ always() }}
     runs-on: macos-14-arm64
     steps:
       - run: uname -m; sw_vers

@@ -24,6 +24,12 @@ def thin(platform=2, cpu=ARM64, endian="<", file_type=6, commands=None):
     return struct.pack(endian + "8I", 0xFEEDFACF, cpu, 0, file_type, len(commands), len(payload), 0, 0) + payload
 
 
+def dylib_id(name="@rpath/AkamaiBAP.framework/AkamaiBAP", name_offset=24, terminate=True):
+    encoded = name.encode("utf-8") + (b"\x00" if terminate else b"")
+    size = (24 + len(encoded) + 7) & ~7
+    return struct.pack("<6I", 0xD, size, name_offset, 1, 1 << 16, 1 << 16) + encoded.ljust(size - 24, b"X")
+
+
 def universal(binaries, endian=">", is64=False):
     entry_size = 32 if is64 else 20
     offset = 8 + len(binaries) * entry_size
@@ -35,6 +41,32 @@ def universal(binaries, endian=">", is64=False):
 
 
 class BinaryTests(unittest.TestCase):
+    def test_install_name_and_dylib_version_are_reported(self):
+        result = inspect_binary(thin(commands=[dylib_id()]))[0]
+        self.assertEqual(result["install_name"], "@rpath/AkamaiBAP.framework/AkamaiBAP")
+        self.assertEqual(result["dylib_versions"], {
+            "current": "1.0.0", "compatibility": "1.0.0", "timestamp": 1,
+        })
+
+    def test_malformed_and_duplicate_install_names_are_rejected(self):
+        malformed = [
+            dylib_id(name_offset=23),
+            dylib_id(name_offset=0xFFFFFFFF),
+            dylib_id(terminate=False),
+            dylib_id(name=""),
+            dylib_id(name="é"),
+        ]
+        # A valid UTF-8 non-ASCII name is allowed; corrupt only that case.
+        malformed[-1] = malformed[-1].replace("é".encode("utf-8"), b"\xff\xfe")
+        for command in malformed:
+            with self.subTest(command=command):
+                with self.assertRaises(InspectionError):
+                    inspect_binary(thin(commands=[command]))
+        with self.assertRaises(InspectionError):
+            inspect_binary(thin(commands=[dylib_id(), dylib_id()]))
+        with self.assertRaises(InspectionError):
+            inspect_binary(thin(file_type=2, commands=[dylib_id()]))
+
     def test_arm64_device_is_not_a_simulator(self):
         result = inspect_binary(thin())[0]
         self.assertEqual(result["architecture"], "arm64")
@@ -276,6 +308,16 @@ class FrameworkTests(unittest.TestCase):
                 main([str(self.framework), "--expected-sha256", "invalid"])
             with self.assertRaises(SystemExit):
                 main([str(self.framework), "--expected-sha256", ""])
+
+    def test_cli_version_and_install_name_gates(self):
+        (self.framework / "AkamaiBAP").write_bytes(thin(commands=[dylib_id()]))
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main([str(self.framework), "--expected-bundle-identifier", "com.akamai.AkamaiBAP",
+                                   "--expected-bundle-version", "4.3.0",
+                                   "--expected-install-name", "@rpath/AkamaiBAP.framework/AkamaiBAP"]), 0)
+            self.assertEqual(main([str(self.framework), "--expected-bundle-identifier", "com.example.Other"]), 3)
+            self.assertEqual(main([str(self.framework), "--expected-bundle-version", "4.2.0"]), 3)
+            self.assertEqual(main([str(self.framework), "--expected-install-name", "@rpath/Other.framework/Other"]), 3)
 
 
 if __name__ == "__main__":

@@ -65,6 +65,8 @@ def _thin(data, info_plist=None):
     legacy_versions = []
     legacy_other_versions = []
     code_signature = None
+    install_name = None
+    dylib_versions = None
     for _ in range(ncmds):
         command, size = _read(data, offset, endian + "2I", commands_end)
         if size < 8 or size % (8 if is64 else 4) or offset + size > commands_end:
@@ -94,6 +96,27 @@ def _thin(data, info_plist=None):
             if size != 16 or code_signature is not None:
                 raise InspectionError("Invalid or duplicate code-signature command")
             code_signature = _read(data, offset + 8, endian + "2I", offset + size)
+        elif command == 0xD:  # LC_ID_DYLIB
+            if file_type != 6 or size < 25 or install_name is not None:
+                raise InspectionError("Invalid or duplicate LC_ID_DYLIB command")
+            name_offset, timestamp, current, compatibility = _read(
+                data, offset + 8, endian + "4I", offset + size
+            )
+            if not 24 <= name_offset < size:
+                raise InspectionError("Invalid LC_ID_DYLIB name offset")
+            name_start = offset + name_offset
+            name_end = data.find(b"\x00", name_start, offset + size)
+            if name_end <= name_start:
+                raise InspectionError("Invalid LC_ID_DYLIB install name")
+            try:
+                install_name = data[name_start:name_end].decode("utf-8")
+            except UnicodeDecodeError as error:
+                raise InspectionError("LC_ID_DYLIB install name is not UTF-8") from error
+            dylib_versions = {
+                "current": _version(current),
+                "compatibility": _version(compatibility),
+                "timestamp": timestamp,
+            }
         offset += size
     if offset != commands_end:
         raise InspectionError("Mach-O command count and byte size disagree")
@@ -115,6 +138,8 @@ def _thin(data, info_plist=None):
         "build_versions": builds,
         "legacy_ios_versions": legacy_versions,
         "legacy_other_versions": legacy_other_versions,
+        "install_name": install_name,
+        "dylib_versions": dylib_versions,
         "ios_simulator_slice": simulator,
         "embedded_signature": inspect_signature(data, *(code_signature or (None, 0)), info_plist=info_plist),
     }
@@ -213,6 +238,9 @@ def main(argv=None):
     parser.add_argument("framework", type=Path, help="Local .framework directory")
     parser.add_argument("--require-simulator", action="store_true", help="Exit 2 without an explicit iOS Simulator dylib slice")
     parser.add_argument("--expected-sha256", help="Previously recorded executable SHA-256; mismatch exits 3")
+    parser.add_argument("--expected-bundle-identifier", help="Expected CFBundleIdentifier; mismatch exits 3")
+    parser.add_argument("--expected-bundle-version", help="Expected CFBundleShortVersionString; mismatch exits 3")
+    parser.add_argument("--expected-install-name", help="Expected LC_ID_DYLIB install name in every slice; mismatch exits 3")
     args = parser.parse_args(argv)
     if args.expected_sha256 is not None and not re.fullmatch(r"[0-9a-fA-F]{64}", args.expected_sha256):
         parser.error("--expected-sha256 must contain exactly 64 hexadecimal characters")
@@ -224,6 +252,17 @@ def main(argv=None):
     print(json.dumps(report, indent=2, sort_keys=True))
     if args.expected_sha256 is not None and report["binary_sha256"] != args.expected_sha256.lower():
         print("Executable SHA-256 does not match the supplied expected hash.", file=sys.stderr)
+        return 3
+    if args.expected_bundle_identifier is not None and report["bundle_identifier"] != args.expected_bundle_identifier:
+        print("Bundle identifier does not match the supplied expected identifier.", file=sys.stderr)
+        return 3
+    if args.expected_bundle_version is not None and report["bundle_version"] != args.expected_bundle_version:
+        print("Bundle version does not match the supplied expected version.", file=sys.stderr)
+        return 3
+    if args.expected_install_name is not None and not all(
+        item["install_name"] == args.expected_install_name for item in report["slices"]
+    ):
+        print("Mach-O install name does not match the supplied expected name.", file=sys.stderr)
         return 3
     if args.require_simulator and not report["ios_simulator_slice_available"]:
         print("No explicit iOS Simulator dylib slice is available.", file=sys.stderr)

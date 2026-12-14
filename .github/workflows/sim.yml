@@ -1,10 +1,18 @@
-﻿name: sim-harness
+name: sim-harness4.3
 
 on:
   workflow_dispatch:
   push:
     paths-ignore:
       - 'README.md'
+
+concurrency:
+  group: bmb-ios-runner
+  queue: max
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   run:
@@ -19,10 +27,20 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes | head -20
 
+      - name: Validate framework and run inspectors
+        run: python3 -B -W error -m unittest discover -s online/tests
+
       - name: Download frameworks
         run: |
-          curl -sSL --retry 3 -o fw.zip "https://files.catbox.moe/gcol66.zip"
+          curl --fail --silent --show-error --location --retry 3 -o fw.zip "https://files.catbox.moe/gcol66.zip"
           python3 -c "import zipfile;zipfile.ZipFile('fw.zip').extractall('Frameworks')"
+
+      - name: Require pinned 4.3.0 simulator input before native build
+        run: |
+          set -euo pipefail
+          mkdir -p preflight
+          python3 -m online.build_preflight Frameworks/AkamaiBAP.framework \
+            --target simulator --output preflight/framework.json 2>&1 | tee preflight/check.log
 
       - name: Build harness apps (FedEx identity + control)
         run: |
@@ -40,8 +58,6 @@ jobs:
             cp Harness.bin $APP.app/Harness
             cp -R Frameworks/AkamaiBAP.framework $APP.app/Frameworks/
             cp -R Frameworks/AkamaiBAP-companion.framework $APP.app/Frameworks/
-            python3 patch_sim.py $APP.app/Frameworks/AkamaiBAP.framework/AkamaiBAP \
-                                   $APP.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
             codesign -f -s - $APP.app/Frameworks/AkamaiBAP.framework/AkamaiBAP
             codesign -f -s - $APP.app/Frameworks/AkamaiBAP-companion.framework/AkamaiBAP-companion
             cp $PLIST $APP.app/Info.plist
@@ -101,13 +117,11 @@ jobs:
           echo "===== crash reports ====="
           find ~/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs -name '*.ips' 2>/dev/null | head || true
 
-      - name: Collect artifacts
+      - name: Collect preflight evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: harness-output
-          path: |
-            docs_*/
-            udid.txt
-            containers.txt
-          if-no-files-found: ignore
+          name: sim-harness4.3-preflight
+          path: preflight/
+          retention-days: 7
+          if-no-files-found: warn
