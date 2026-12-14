@@ -1,4 +1,4 @@
-import sys, json, time
+import os, sys, json, time
 
 from curl_cffi import requests as creq
 
@@ -33,10 +33,13 @@ def show(tag, r):
 
 def main():
     path = sys.argv[1]
-    sensor = open(path).read().strip()
     proxy = None
     if "--proxy" in sys.argv:
-        proxy = ""
+        proxy = os.environ.get("HARNESS_PROXY", "").strip()
+        if not proxy:
+            raise SystemExit("--proxy requires a non-empty HARNESS_PROXY environment variable")
+    with open(path) as source:
+        sensor = source.read().strip()
     kw = dict(impersonate="safari_ios", timeout=45)
     if proxy:
         kw["proxies"] = {"http": proxy, "https": proxy}
