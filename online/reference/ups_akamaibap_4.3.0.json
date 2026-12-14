@@ -23,6 +23,232 @@
       ],
       "cpu_subtype": 0,
       "cpu_type": 16777228,
+      "dependencies": [
+        {
+          "compatibility": "1.0.0",
+          "current": "0.0.0",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/CoreTelephony.framework/CoreTelephony",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "300.0.0",
+          "current": "4424.1.101",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/Foundation.framework/Foundation",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "228.0.0",
+          "kind": "required",
+          "name": "/usr/lib/libobjc.A.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "1356.0.0",
+          "kind": "required",
+          "name": "/usr/lib/libSystem.B.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "2.0.0",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "4.0.0",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/Accelerate.framework/Accelerate",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "150.0.0",
+          "current": "4424.1.101",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "64.0.0",
+          "current": "1965.4.3",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "3072.0.46",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/CoreMotion.framework/CoreMotion",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "2005.100.186",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/LocalAuthentication.framework/LocalAuthentication",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "5812.102.3",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/Network.framework/Network",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.2.0",
+          "current": "1195.9.0",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "61901.102.2",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/Security.framework/Security",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "9126.4.27",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/UIKit.framework/UIKit",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "624.1.16",
+          "kind": "required",
+          "name": "/System/Library/Frameworks/WebKit.framework/WebKit",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "2100.43.0",
+          "kind": "required",
+          "name": "/usr/lib/libc++.1.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "10.0.0",
+          "kind": "weak",
+          "name": "/usr/lib/swift/libswiftOSLog.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "1.0.0",
+          "kind": "weak",
+          "name": "/usr/lib/swift/libswiftSpatial.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "879.4.10",
+          "kind": "weak",
+          "name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "0.0.0",
+          "current": "0.0.0",
+          "kind": "required",
+          "name": "@rpath/libswiftCore.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "120.100.0",
+          "kind": "weak",
+          "name": "@rpath/libswiftCoreFoundation.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "2.2.0",
+          "kind": "weak",
+          "name": "@rpath/libswiftCoreImage.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "377.100.15",
+          "kind": "weak",
+          "name": "@rpath/libswiftDarwin.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "1542.100.32",
+          "kind": "weak",
+          "name": "@rpath/libswiftDispatch.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "372.14.0",
+          "kind": "weak",
+          "name": "@rpath/libswiftMetal.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "951.7.0",
+          "kind": "weak",
+          "name": "@rpath/libswiftObjectiveC.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "5.0.0",
+          "kind": "weak",
+          "name": "@rpath/libswiftQuartzCore.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "128.100.15",
+          "kind": "weak",
+          "name": "@rpath/libswiftXPC.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "1082.0.0",
+          "kind": "weak",
+          "name": "@rpath/libswiftos.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "23.0.0",
+          "kind": "weak",
+          "name": "@rpath/libswiftsimd.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "1.0.0",
+          "kind": "required",
+          "name": "@rpath/libswiftFoundation.dylib",
+          "timestamp": 2
+        },
+        {
+          "compatibility": "1.0.0",
+          "current": "1.0.0",
+          "kind": "weak",
+          "name": "@rpath/libswiftUIKit.dylib",
+          "timestamp": 2
+        }
+      ],
       "dylib_versions": {
         "compatibility": "1.0.0",
         "current": "1.0.0",
@@ -60,7 +286,12 @@
       "install_name": "@rpath/AkamaiBAP.framework/AkamaiBAP",
       "ios_simulator_slice": false,
       "legacy_ios_versions": [],
-      "legacy_other_versions": []
+      "legacy_other_versions": [],
+      "rpaths": [
+        "/usr/lib/swift",
+        "@executable_path/Frameworks",
+        "@loader_path/Frameworks"
+      ]
     }
   ],
   "supported_platforms_plist": [

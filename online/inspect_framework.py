@@ -31,6 +31,13 @@ FAT_MAGICS = {
 }
 ARCHITECTURES = {7: "i386", 12: "arm", 0x01000007: "x86_64", 0x0100000C: "arm64"}
 PLATFORMS = {2: "ios-device", 7: "ios-simulator"}
+DYLIB_LOAD_COMMANDS = {
+    0xC: "required",
+    0x80000018: "weak",
+    0x8000001F: "reexport",
+    0x20: "lazy",
+    0x80000023: "upward",
+}
 
 
 def _read(data, offset, fmt, limit=None):
@@ -43,6 +50,19 @@ def _read(data, offset, fmt, limit=None):
 
 def _version(value):
     return f"{value >> 16}.{(value >> 8) & 255}.{value & 255}"
+
+
+def _command_string(data, offset, size, name_offset, minimum, label):
+    if not minimum <= name_offset < size:
+        raise InspectionError(f"Invalid {label} string offset")
+    start = offset + name_offset
+    end = data.find(b"\x00", start, offset + size)
+    if end <= start:
+        raise InspectionError(f"Invalid {label} string")
+    try:
+        return data[start:end].decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise InspectionError(f"{label} string is not UTF-8") from error
 
 
 def _thin(data, info_plist=None):
@@ -67,6 +87,8 @@ def _thin(data, info_plist=None):
     code_signature = None
     install_name = None
     dylib_versions = None
+    dependencies = []
+    rpaths = []
     for _ in range(ncmds):
         command, size = _read(data, offset, endian + "2I", commands_end)
         if size < 8 or size % (8 if is64 else 4) or offset + size > commands_end:
@@ -96,27 +118,33 @@ def _thin(data, info_plist=None):
             if size != 16 or code_signature is not None:
                 raise InspectionError("Invalid or duplicate code-signature command")
             code_signature = _read(data, offset + 8, endian + "2I", offset + size)
-        elif command == 0xD:  # LC_ID_DYLIB
-            if file_type != 6 or size < 25 or install_name is not None:
+        elif command == 0xD or command in DYLIB_LOAD_COMMANDS:
+            if size < 25:
+                raise InspectionError("Invalid dylib load-command size")
+            if command == 0xD and (file_type != 6 or install_name is not None):
                 raise InspectionError("Invalid or duplicate LC_ID_DYLIB command")
             name_offset, timestamp, current, compatibility = _read(
                 data, offset + 8, endian + "4I", offset + size
             )
-            if not 24 <= name_offset < size:
-                raise InspectionError("Invalid LC_ID_DYLIB name offset")
-            name_start = offset + name_offset
-            name_end = data.find(b"\x00", name_start, offset + size)
-            if name_end <= name_start:
-                raise InspectionError("Invalid LC_ID_DYLIB install name")
-            try:
-                install_name = data[name_start:name_end].decode("utf-8")
-            except UnicodeDecodeError as error:
-                raise InspectionError("LC_ID_DYLIB install name is not UTF-8") from error
-            dylib_versions = {
+            name = _command_string(data, offset, size, name_offset, 24, "dylib")
+            versions = {
                 "current": _version(current),
                 "compatibility": _version(compatibility),
                 "timestamp": timestamp,
             }
+            if command == 0xD:
+                install_name, dylib_versions = name, versions
+            else:
+                dependencies.append({
+                    "kind": DYLIB_LOAD_COMMANDS[command],
+                    "name": name,
+                    **versions,
+                })
+        elif command == 0x8000001C:  # LC_RPATH
+            if size < 13:
+                raise InspectionError("Invalid LC_RPATH command size")
+            name_offset, = _read(data, offset + 8, endian + "I", offset + size)
+            rpaths.append(_command_string(data, offset, size, name_offset, 12, "rpath"))
         offset += size
     if offset != commands_end:
         raise InspectionError("Mach-O command count and byte size disagree")
@@ -140,6 +168,8 @@ def _thin(data, info_plist=None):
         "legacy_other_versions": legacy_other_versions,
         "install_name": install_name,
         "dylib_versions": dylib_versions,
+        "dependencies": dependencies,
+        "rpaths": rpaths,
         "ios_simulator_slice": simulator,
         "embedded_signature": inspect_signature(data, *(code_signature or (None, 0)), info_plist=info_plist),
     }

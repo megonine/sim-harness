@@ -67,6 +67,13 @@ def evaluate(actual, reference, target, toolchain):
         "expected_identity": expected,
         "actual_identity": {key: actual.get(key) for key in expected},
         "identity_checks": checks,
+        "declared_load_commands": [{
+            "slice_index": index,
+            "architecture": item["architecture"],
+            "dependencies": item.get("dependencies", []),
+            "rpaths": item.get("rpaths", []),
+        } for index, item in enumerate(actual["slices"])],
+        "runtime_dependency_resolution_verified": False,
         "declared_platform_matches_target": bool(compatible_slices),
         "apple_toolchain": toolchain,
         "blockers": blockers,
@@ -74,7 +81,7 @@ def evaluate(actual, reference, target, toolchain):
         "binary_modified": False,
         "sdk_loaded": False,
         "runtime_verified": False,
-        "coverage": "Artifact identity, declared platform and developer tool availability only; ABI, linking, signing and runtime remain unverified.",
+        "coverage": "Artifact identity, declared platform, load commands and developer tool availability only; dynamic loading, ABI, linking, signing and runtime remain unverified.",
     }
 
 

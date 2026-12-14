@@ -74,6 +74,9 @@ tables and load-command bounds, and reports each slice's actual build platform.
 It also validates and reports the install name from `LC_ID_DYLIB`; the optional
 bundle identifier, version, and install-name gates fail with exit status 3
 when the input differs.
+Each slice also reports its dylib load commands in declaration order and its
+`LC_RPATH` entries. Required, weak, reexport, lazy and upward loads retain their
+distinct kinds. The inspector does not resolve those paths or load a library.
 `ios_simulator_slice_available` requires a dylib with an explicit simulator build
 platform (7) and an arm64 or x86_64 CPU type. A device arm64 CPU alone is not
 explicit simulator-platform evidence. Legacy minimum-iOS commands without a
@@ -93,6 +96,14 @@ was a vendor-built simulator slice. Equally, the 4.3.0 reference's device platfo
 declaration establishes its original build target; it does not by itself prove
 whether a derived binary can execute in a simulator. Such execution and API
 compatibility remain unverified for this exact input.
+
+The pinned 4.3.0 framework declares 18 required and 14 weak loads, all naming
+Apple system or Swift libraries. It declares no direct load of the historical
+`AkamaiBAP-companion` framework, and the source UPS IPA contains no such companion.
+The 4.2 workflow's unconditional companion copy is therefore not evidence of a
+4.3 dependency. Runtime `dlopen`, host-level dependencies and Apple shared-cache
+resolution remain unverified. The build preflight includes this per-slice load
+inventory and explicitly keeps runtime dependency resolution unverified.
 
 For supported BMB integration, obtain the authorized framework/XCFramework,
 matching headers/modules and integration instructions for its release. Inspect

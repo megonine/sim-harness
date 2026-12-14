@@ -30,6 +30,17 @@ READY = {"host": "Darwin", "sdk": "iphoneos", "available": True, "reason": None}
 
 
 class PreflightTests(unittest.TestCase):
+    def test_declared_dependency_inventory_is_not_a_runtime_resolution_claim(self):
+        expected = reference()
+        actual = copy.deepcopy(expected)
+        declared = {"kind": "weak", "name": "@rpath/Optional.framework/Optional"}
+        actual["slices"][0].update(dependencies=[declared], rpaths=["@loader_path"])
+        report = evaluate(actual, expected, "device", READY)
+        self.assertEqual(report["declared_load_commands"][0]["dependencies"], [declared])
+        self.assertEqual(report["declared_load_commands"][0]["rpaths"], ["@loader_path"])
+        self.assertFalse(report["runtime_dependency_resolution_verified"])
+        self.assertTrue(report["preflight_passed"])
+
     def test_matching_device_input_cannot_pass_simulator_target(self):
         expected = reference()
         report = evaluate(expected, expected, "simulator", READY)

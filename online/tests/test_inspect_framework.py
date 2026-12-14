@@ -30,6 +30,18 @@ def dylib_id(name="@rpath/AkamaiBAP.framework/AkamaiBAP", name_offset=24, termin
     return struct.pack("<6I", 0xD, size, name_offset, 1, 1 << 16, 1 << 16) + encoded.ljust(size - 24, b"X")
 
 
+def dependency(command=0xC, name="@rpath/Example.framework/Example", endian="<"):
+    encoded = name.encode("utf-8") + b"\x00"
+    size = (24 + len(encoded) + 7) & ~7
+    return struct.pack(endian + "6I", command, size, 24, 1, 2 << 16, 1 << 16) + encoded.ljust(size - 24, b"\x00")
+
+
+def rpath(name="@loader_path/Frameworks", name_offset=12, terminate=True):
+    encoded = name.encode("utf-8") + (b"\x00" if terminate else b"")
+    size = (12 + len(encoded) + 7) & ~7
+    return struct.pack("<3I", 0x8000001C, size, name_offset) + encoded.ljust(size - 12, b"X")
+
+
 def universal(binaries, endian=">", is64=False):
     entry_size = 32 if is64 else 20
     offset = 8 + len(binaries) * entry_size
@@ -41,6 +53,54 @@ def universal(binaries, endian=">", is64=False):
 
 
 class BinaryTests(unittest.TestCase):
+    def test_dependency_kinds_and_order_do_not_imply_file_resolution(self):
+        commands = [dependency(command) for command in (0xC, 0x80000018, 0x8000001F, 0x20, 0x80000023)]
+        result = inspect_binary(thin(commands=commands + [rpath(), rpath()]))[0]
+        self.assertEqual([item["kind"] for item in result["dependencies"]],
+                         ["required", "weak", "reexport", "lazy", "upward"])
+        self.assertEqual(result["dependencies"][0], {
+            "kind": "required", "name": "@rpath/Example.framework/Example",
+            "current": "2.0.0", "compatibility": "1.0.0", "timestamp": 1,
+        })
+        self.assertEqual(result["rpaths"], ["@loader_path/Frameworks"] * 2)
+
+    def test_32bit_big_endian_dependency_command(self):
+        command = dependency(endian=">")
+        binary = struct.pack(">7I", 0xFEEDFACE, 12, 0, 6, 1, len(command), 0) + command
+        result = inspect_binary(binary)[0]
+        self.assertEqual(result["dependencies"][0]["name"], "@rpath/Example.framework/Example")
+        self.assertEqual(result["dependencies"][0]["current"], "2.0.0")
+
+    def test_universal_dependencies_stay_bound_to_their_slice(self):
+        binary = universal([
+            (ARM64, thin(commands=[dependency(name="@rpath/Device")])),
+            (X86_64, thin(cpu=X86_64, commands=[dependency(0x80000018, "@rpath/Simulator")])),
+        ])
+        device, simulator = inspect_binary(binary)
+        self.assertEqual(device["dependencies"][0]["name"], "@rpath/Device")
+        self.assertEqual(simulator["dependencies"][0]["kind"], "weak")
+        self.assertEqual(simulator["dependencies"][0]["name"], "@rpath/Simulator")
+
+    def test_malformed_dependency_and_rpath_strings_fail_closed(self):
+        command = bytearray(dependency())
+        struct.pack_into("<I", command, 8, 23)
+        short = struct.pack("<2I", 0xC, 8)
+        corrupt_utf8 = dependency(name="é").replace("é".encode("utf-8"), b"\xff\xfe")
+        no_terminator = dependency().replace(b"\x00", b"X")
+        # Preserve the header and corrupt only the string storage in this case.
+        no_terminator = dependency()[:24] + no_terminator[24:]
+        for malformed in (bytes(command), short, corrupt_utf8, no_terminator,
+                          rpath(name_offset=11), rpath(name=""), rpath(terminate=False),
+                          struct.pack("<2I", 0x8000001C, 8)):
+            with self.subTest(command=malformed):
+                with self.assertRaises(InspectionError):
+                    inspect_binary(thin(commands=[malformed]))
+
+    def test_absent_dependency_and_rpath_commands_are_empty_inventory(self):
+        result = inspect_binary(thin())[0]
+        self.assertEqual(result["dependencies"], [])
+        self.assertEqual(result["rpaths"], [])
+
     def test_install_name_and_dylib_version_are_reported(self):
         result = inspect_binary(thin(commands=[dylib_id()]))[0]
         self.assertEqual(result["install_name"], "@rpath/AkamaiBAP.framework/AkamaiBAP")
